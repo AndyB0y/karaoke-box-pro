@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Iniciar Sesión · {{ site_name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+  .auth-card {
+    max-width: 420px; margin: 36px auto; background: #16161f; border: 1px solid #282836;
+    border-radius: 18px; padding: 32px; box-shadow: 0 20px 50px rgba(0,0,0,.45);
+  }
+  .auth-card h1 { margin: 0 0 8px; font-size: 21px; color: #fff; text-align: center; }
+  .auth-card p.sub { margin: 0 0 24px; font-size: 13.5px; color: #9ca3af; text-align: center; line-height: 1.5; }
+
+  .btn-google-full {
+    width: 100%; background: #fff; color: #111; border: 0; padding: 12px 16px;
+    border-radius: 10px; font-size: 14px; font-weight: 700; text-decoration: none;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    transition: background 0.15s;
+  }
+  .btn-google-full:hover { background: #f3f4f6; }
+
+  .divider {
+    display: flex; align-items: center; gap: 12px; margin: 22px 0; color: #6b7280; font-size: 12px;
+  }
+  .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: #282836; }
+
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 12.5px; font-weight: 600; color: #a1a1aa; margin-bottom: 6px; }
+  .field input {
+    width: 100%; background: #0f0f16; border: 1px solid #2c2c3c; color: #fff;
+    padding: 10px 12px; border-radius: 9px; font-size: 13.5px;
+  }
+  .btn-submit {
+    width: 100%; background: #FFD400; color: #000; border: 0; padding: 11px 16px;
+    border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn-submit:hover { background: #ffdd33; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-card">
+  <h1>Iniciar Sesión</h1>
+  <p class="sub">Regístrate o entra con tu cuenta de Google para crear videos largos y guardar tus estilos.</p>
+
+  <a href="{{ url_for('auth.google_login') }}" class="btn-google-full">
+    <i class="fa-brands fa-google" style="color:#ea4335; font-size:16px;"></i>
+    <span>Continuar con Google</span>
+  </a>
+
+  {% if unverified_email %}
+  <form method="post" action="{{ url_for('auth.resend_verification') }}" style="margin-top:14px; text-align:center;">
+    <input type="hidden" name="email" value="{{ unverified_email }}">
+    <button type="submit" style="width:100%; background:rgba(255,212,0,0.1); border:1px solid #FFD400; color:#FFD400; padding:9px 14px; border-radius:9px; font-size:12.5px; font-weight:700; cursor:pointer;">
+      <i class="fa-solid fa-envelope"></i> Reenviar enlace de activación a {{ unverified_email }}
+    </button>
+  </form>
+  {% endif %}
+
+  <div class="divider">Acceso Administrativo / Cuentas Asignadas</div>
+
+  <form method="POST" action="{{ url_for('auth.login') }}">
+    <div class="field">
+      <label>Correo Electrónico</label>
+      <input type="email" name="email" placeholder="admin@dominio.com" required>
+    </div>
+    <div class="field">
+      <label>Contraseña</label>
+      <input type="password" name="password" placeholder="••••••••" required>
+    </div>
+    <button type="submit" class="btn-submit">
+      <i class="fa-solid fa-right-to-bracket"></i> Entrar
+    </button>
+  </form>
+</div>
+{% endblock %}

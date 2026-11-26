@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · {{ site_name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+  .legal-card {
+    background: #16161f; border: 1px solid #272735; border-radius: 16px;
+    padding: 32px 36px; line-height: 1.75; color: #d4d4d8;
+  }
+  .legal-card h1 { margin-top: 0; color: #fff; font-size: 24px; display: flex; align-items: center; gap: 10px; }
+  .legal-card h1 i { color: #FFD400; }
+  .legal-card h2 { color: #FFD400; font-size: 17px; margin-top: 24px; }
+  .legal-card p, .legal-card li { font-size: 14.5px; }
+  .contact-form { max-width: 520px; margin-top: 18px; display: flex; flex-direction: column; gap: 14px; }
+  .contact-form input, .contact-form textarea {
+    width: 100%; background: #0f0f16; border: 1px solid #2c2c3c; color: #fff;
+    padding: 11px 13px; border-radius: 9px; font-size: 14px; font-family: inherit;
+  }
+  .contact-form button {
+    background: #FFD400; color: #000; border: 0; padding: 12px 20px; border-radius: 9px;
+    font-weight: 700; font-size: 14px; cursor: pointer; align-self: flex-start;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="legal-card">
+  {% if page_type == 'privacy' %}
+    <h1><i class="fa-solid fa-user-shield"></i> Política de Privacidad</h1>
+    <p>En <strong>{{ site_name }}</strong> respetamos la privacidad de nuestros usuarios y protegemos los datos personales tratados en nuestra plataforma.</p>
+    <h2>1. Información que recopilamos</h2>
+    <p>Cuando inicias sesión mediante Google OAuth, recibimos únicamente tu nombre, dirección de correo electrónico e identificador de perfil para gestionar tus límites diarios, créditos y preferencias. Si utilizas la herramienta como invitado, operamos mediante identificadores temporales de sesión.</p>
+    <h2>2. Procesamiento de archivos de video</h2>
+    <p>Los videos subidos por los usuarios se procesan en entornos aislados únicamente para transcribir el audio y renderizar los subtítulos solicitados. Todos los archivos temporales se eliminan automáticamente del servidor en un plazo máximo de 2 horas.</p>
+    <h2>3. Publicidad y Google AdSense</h2>
+    <p>Este sitio puede mostrar anuncios gestionados por Google AdSense y socios publicitarios certificados. Google utiliza cookies (como la cookie DoubleClick) para mostrar anuncios relevantes basados en tus visitas anteriores a este y otros sitios web. Puedes inhabilitar la publicidad personalizada en la <a href="https://adssettings.google.com" target="_blank" style="color:#FFD400;">Configuración de anuncios de Google</a>.</p>
+    <h2>4. Contacto y derechos del usuario</h2>
+    <p>Puedes solicitar la eliminación de tu cuenta o realizar consultas sobre privacidad escribiendo a <strong>{{ contact_email }}</strong>.</p>
+
+  {% elif page_type == 'terms' %}
+    <h1><i class="fa-solid fa-file-contract"></i> Términos y Condiciones de Uso</h1>
+    <p>Al acceder y utilizar <strong>{{ site_name }}</strong>, aceptas cumplir con las presentes condiciones de servicio.</p>
+    <h2>1. Uso permitido</h2>
+    <p>La plataforma está diseñada para generar subtítulos en videos cuyos derechos de autor o permisos de edición pertenezcan al usuario. Queda prohibido subir material ilícito, difamatorio o que infrinja derechos de propiedad intelectual de terceros.</p>
+    <h2>2. Planes, créditos y anuncios</h2>
+    <p>El acceso gratuito puede estar sujeto a límites diarios de procesamiento, inclusión de marca de agua o visualización de anuncios patrocinados antes de iniciar la renderización. Los códigos promocionales no son canjeables por dinero en efectivo.</p>
+    <h2>3. Disponibilidad del servicio</h2>
+    <p>Nos esforzamos por mantener la plataforma disponible de forma continua, pero no garantizamos ausencia de interrupciones por mantenimiento técnico o actualizaciones en la nube.</p>
+
+  {% elif page_type == 'cookies' %}
+    <h1><i class="fa-solid fa-cookie-bite"></i> Política de Cookies y Publicidad</h1>
+    <p>Las cookies son pequeños archivos de texto almacenados en tu navegador para mejorar la experiencia de usuario.</p>
+    <h2>Tipos de cookies utilizadas</h2>
+    <ul>
+      <li><strong>Cookies esenciales de sesión:</strong> Necesarias para mantener tu sesión iniciada y contabilizar tus créditos de generación.</li>
+      <li><strong>Cookies de preferencias:</strong> Guardan tu aceptación del aviso de cookies y ajustes de interfaz.</li>
+      <li><strong>Cookies publicitarias (Google AdSense):</strong> Proveedores externos, incluido Google, utilizan cookies para publicar anuncios en función de las visitas anteriores del usuario a nuestro sitio web.</li>
+    </ul>
+
+  {% elif page_type == 'about' %}
+    <h1><i class="fa-solid fa-circle-info"></i> Sobre Nosotros</h1>
+    <p><strong>{{ site_name }}</strong> nació con la misión de democratizar la edición dinámica de video para creadores, educadores, podcasters y emprendedores digitales.</p>
+    <p>Combinamos modelos avanzados de reconocimiento de voz con un motor de tipografía animada de alta precisión, permitiendo transformar cualquier video vertical u horizontal en una pieza lista para publicar en segundos.</p>
+
+  {% elif page_type == 'contact' %}
+    <h1><i class="fa-solid fa-envelope"></i> Contacto y Soporte</h1>
+    <p>¿Tienes dudas sobre los planes, problemas con algún video o propuestas comerciales? Envíanos un mensaje directo o escríbenos a <strong>{{ contact_email }}</strong>.</p>
+    <form method="POST" class="contact-form">
+      <input type="text" name="name" placeholder="Tu nombre" required>
+      <input type="email" name="email" placeholder="Tu correo electrónico" required>
+      <textarea name="message" rows="5" placeholder="¿En qué podemos ayudarte?" required></textarea>
+      <button type="submit"><i class="fa-solid fa-paper-plane"></i> Enviar Mensaje</button>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}

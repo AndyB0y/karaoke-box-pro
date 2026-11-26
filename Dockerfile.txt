@@ -1,0 +1,27 @@
+FROM python:3.11-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    DEBIAN_FRONTEND=noninteractive
+
+# Instalar FFmpeg y librerías de audio/sistema necesarias para faster-whisper
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ffmpeg \
+    libgomp1 \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Pre-descargar el modelo Whisper 'base' durante el build para que el arranque en nube sea instantáneo
+RUN python -c "from faster_whisper import WhisperModel; WhisperModel('base', device='cpu', compute_type='int8')"
+
+COPY . .
+
+EXPOSE 8000
+
+# Usamos gevent con 1 worker y 100 conexiones simultáneas para que JOBS en memoria y SSE funcionen sin cortes
+CMD ["gunicorn", "--worker-class", "gevent", "--workers", "1", "--worker-connections", "100", "--timeout", "600", "--bind", "0.0.0.0:8000", "app:app"]

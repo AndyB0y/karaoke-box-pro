@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="es" data-theme="{{ theme.id }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}{{ app_setting.seo_title or (site_name ~ ' · Generador de Subtítulos Karaoke') }}{% endblock %}</title>
+<meta name="description" content="{% block meta_description %}{{ app_setting.seo_description }}{% endblock %}">
+{% if app_setting.seo_keywords %}
+<meta name="keywords" content="{{ app_setting.seo_keywords }}">
+{% endif %}
+<meta name="robots" content="{{ app_setting.seo_robots or 'index, follow' }}">
+{% if app_setting.seo_canonical_url %}
+<link rel="canonical" href="{{ app_setting.seo_canonical_url }}">
+{% endif %}
+{% if app_setting.google_site_verification %}
+<meta name="google-site-verification" content="{{ app_setting.google_site_verification }}">
+{% endif %}
+
+<!-- Favicon & Iconos -->
+{% if app_setting.favicon_url %}
+<link rel="icon" href="{{ app_setting.favicon_url }}">
+<link rel="apple-touch-icon" href="{{ app_setting.favicon_url }}">
+{% endif %}
+
+<!-- OpenGraph / Facebook / WhatsApp -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{ site_name }}">
+<meta property="og:title" content="{{ app_setting.seo_title or site_name }}">
+<meta property="og:description" content="{{ app_setting.seo_description }}">
+<meta property="og:url" content="{{ request.url }}">
+{% if app_setting.og_image_url %}
+<meta property="og:image" content="{{ request.url_root.rstrip('/') }}{{ app_setting.og_image_url if app_setting.og_image_url.startswith('/') else '/' ~ app_setting.og_image_url }}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+{% endif %}
+
+<!-- Twitter / X Cards -->
+<meta name="twitter:card" content="{{ 'summary_large_image' if app_setting.og_image_url else 'summary' }}">
+<meta name="twitter:title" content="{{ app_setting.seo_title or site_name }}">
+<meta name="twitter:description" content="{{ app_setting.seo_description }}">
+{% if app_setting.og_image_url %}
+<meta name="twitter:image" content="{{ request.url_root.rstrip('/') }}{{ app_setting.og_image_url if app_setting.og_image_url.startswith('/') else '/' ~ app_setting.og_image_url }}">
+{% endif %}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+{% if adsense_client_id and (adsense_auto_ads or not (current_user.is_authenticated and current_user.has_active_pro)) %}
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ adsense_client_id }}" crossorigin="anonymous"></script>
+{% endif %}
+{% if app_setting.seo_head_extra %}
+{{ app_setting.seo_head_extra | safe }}
+{% endif %}
+
+<style>
+  :root {
+    --bg-main: {{ theme.bg_main }};
+    --bg-nav: {{ theme.bg_nav }};
+    --bg-card: {{ theme.bg_card }};
+    --bg-subtle: {{ theme.bg_subtle }};
+    --border-color: {{ theme.border }};
+    --text-main: {{ theme.text_main }};
+    --text-muted: {{ theme.text_muted }};
+    --heading-color: {{ theme.heading }};
+    --accent: {{ theme.accent }};
+    --accent-hover: {{ theme.accent_hover }};
+    --accent-fg: {{ theme.accent_fg }};
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
+    margin: 0;
+    background: var(--bg-main);
+    color: var(--text-main);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+  .navbar {
+    background: var(--bg-nav);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border-color);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+  }
+  .nav-inner {
+    max-width: 1180px; margin: 0 auto; padding: 12px 24px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 10px;
+    text-decoration: none; color: var(--heading-color); font-weight: 800; font-size: 17px;
+  }
+  .brand-logo-img {
+    max-height: 38px;
+    max-width: 190px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    display: block;
+  }
+  .brand-icon {
+    width: 34px; height: 34px; border-radius: 9px;
+    background: var(--accent); color: var(--accent-fg);
+    display: flex; align-items: center; justify-content: center; font-size: 16px;
+  }
+  .nav-links { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .nav-links a.link {
+    color: var(--text-muted); text-decoration: none; font-size: 13.5px; font-weight: 600;
+    transition: color 0.15s; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .nav-links a.link:hover,
+  .nav-links a.link.active { color: var(--accent); }
+
+  .btn-auth {
+    background: var(--accent); color: var(--accent-fg); border: 0;
+    padding: 8px 15px; border-radius: 9px; font-size: 13px; font-weight: 700;
+    text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+    transition: background 0.15s;
+  }
+  .btn-auth:hover { background: var(--accent-hover); }
+
+  .user-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--bg-card); border: 1px solid var(--border-color); padding: 7px 13px;
+    border-radius: 9px; font-size: 13px; color: var(--text-main); text-decoration: none; font-weight: 600;
+    transition: border-color 0.15s;
+  }
+  .user-pill:hover { border-color: var(--accent); }
+  .user-pill i { color: var(--accent); }
+  .pro-mini {
+    background: var(--accent); color: var(--accent-fg); font-size: 10px; font-weight: 800;
+    padding: 2px 6px; border-radius: 5px; letter-spacing: .04em;
+  }
+
+  .flash-wrap { max-width: 1180px; margin: 16px auto 0; padding: 0 24px; width: 100%; }
+  .flash {
+    padding: 12px 16px; border-radius: 10px; font-size: 13.5px; font-weight: 600;
+    margin-bottom: 10px; display: flex; align-items: center; gap: 8px;
+  }
+  .flash.success { background: rgba(16, 185, 129, 0.15); border: 1px solid #10b981; color: #10b981; }
+  .flash.error { background: rgba(239, 68, 68, 0.15); border: 1px solid #ef4444; color: #ef4444; }
+
+  .main-wrap { max-width: 1180px; margin: 0 auto; padding: 26px 24px 60px; width: 100%; flex: 1; }
+
+  footer.site-footer {
+    background: var(--bg-subtle); border-top: 1px solid var(--border-color); padding: 28px 24px; margin-top: auto;
+  }
+  .footer-inner {
+    max-width: 1180px; margin: 0 auto; display: flex; justify-content: space-between;
+    align-items: center; flex-wrap: wrap; gap: 16px; font-size: 12.5px; color: var(--text-muted);
+  }
+  .footer-links { display: flex; gap: 18px; flex-wrap: wrap; }
+  .footer-links a { color: var(--text-muted); text-decoration: none; }
+  .footer-links a:hover { color: var(--accent); }
+
+  /* ── Adaptaciones Globales para el Tema Claro Editorial (Swiss Studio) ── */
+  html[data-theme="editorial_light"] .hero-section {
+    background: linear-gradient(145deg, #ffffff 0%, #eff4ff 100%) !important;
+    border-color: var(--border-color) !important;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06) !important;
+  }
+  html[data-theme="editorial_light"] .hero-title,
+  html[data-theme="editorial_light"] .section-title,
+  html[data-theme="editorial_light"] .step-card h3,
+  html[data-theme="editorial_light"] .showcase-title,
+  html[data-theme="editorial_light"] .bottom-cta-box h2,
+  html[data-theme="editorial_light"] h1,
+  html[data-theme="editorial_light"] h2,
+  html[data-theme="editorial_light"] h3 {
+    color: var(--heading-color) !important;
+  }
+  html[data-theme="editorial_light"] .hero-subtitle,
+  html[data-theme="editorial_light"] .section-desc,
+  html[data-theme="editorial_light"] .step-card p,
+  html[data-theme="editorial_light"] .bottom-cta-box p {
+    color: var(--text-muted) !important;
+  }
+  html[data-theme="editorial_light"] .hero-badge,
+  html[data-theme="editorial_light"] .section-eyebrow {
+    color: var(--accent) !important;
+    border-color: rgba(37, 99, 235, 0.28) !important;
+    background: rgba(37, 99, 235, 0.08) !important;
+  }
+  html[data-theme="editorial_light"] .btn-hero-primary {
+    background: var(--accent) !important;
+    color: var(--accent-fg) !important;
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.22) !important;
+  }
+  html[data-theme="editorial_light"] .btn-hero-secondary,
+  html[data-theme="editorial_light"] .step-card,
+  html[data-theme="editorial_light"] .showcase-card,
+  html[data-theme="editorial_light"] .hero-slider-card,
+  html[data-theme="editorial_light"] .bottom-cta-box,
+  html[data-theme="editorial_light"] .card,
+  html[data-theme="editorial_light"] .account-strip {
+    background: var(--bg-card) !important;
+    border-color: var(--border-color) !important;
+    color: var(--text-main) !important;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04) !important;
+  }
+  html[data-theme="editorial_light"] .slider-caption {
+    color: var(--heading-color) !important;
+  }
+  html[data-theme="editorial_light"] .step-icon-wrap {
+    background: rgba(37, 99, 235, 0.1) !important;
+    border-color: rgba(37, 99, 235, 0.25) !important;
+    color: var(--accent) !important;
+  }
+
+  /* ── Adaptaciones Globales para Cinema Slate ── */
+  html[data-theme="cinema_slate"] .hero-section,
+  html[data-theme="cinema_slate"] .step-card,
+  html[data-theme="cinema_slate"] .showcase-card,
+  html[data-theme="cinema_slate"] .hero-slider-card,
+  html[data-theme="cinema_slate"] .bottom-cta-box {
+    background: var(--bg-card) !important;
+    border-color: var(--border-color) !important;
+  }
+  html[data-theme="cinema_slate"] .btn-hero-primary {
+    background: var(--accent) !important;
+    color: var(--accent-fg) !important;
+    box-shadow: 0 8px 22px rgba(255, 90, 54, 0.25) !important;
+  }
+  html[data-theme="cinema_slate"] .hero-badge,
+  html[data-theme="cinema_slate"] .section-eyebrow,
+  html[data-theme="cinema_slate"] .step-icon-wrap {
+    color: var(--accent) !important;
+    border-color: rgba(255, 90, 54, 0.35) !important;
+    background: rgba(255, 90, 54, 0.12) !important;
+  }
+</style>
+{% block extra_css %}{% endblock %}
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="{{ url_for('public.index') }}" class="brand">
+        {% if app_setting.logo_url %}
+          <img src="{{ app_setting.logo_url }}" alt="{{ site_name }}" class="brand-logo-img">
+        {% else %}
+          <span class="brand-icon"><i class="fa-solid fa-closed-captioning"></i></span>
+          <span>{{ site_name }}</span>
+        {% endif %}
+      </a>
+
+      <nav class="nav-links">
+        <a href="{{ url_for('public.index') }}" class="link {{ 'active' if request.endpoint == 'public.index' else '' }}">
+          <i class="fa-solid fa-house"></i> Inicio
+        </a>
+        <a href="{{ url_for('public.studio') }}" class="link {{ 'active' if request.endpoint == 'public.studio' else '' }}">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> Estudio
+        </a>
+        <a href="{{ url_for('public.pricing') }}" class="link {{ 'active' if request.endpoint == 'public.pricing' else '' }}">
+          <i class="fa-solid fa-crown" style="color: var(--accent);"></i> Planes
+        </a>
+        <a href="{{ url_for('public.about') }}" class="link {{ 'active' if request.endpoint == 'public.about' else '' }}">Nosotros</a>
+        <a href="{{ url_for('public.contact') }}" class="link {{ 'active' if request.endpoint == 'public.contact' else '' }}">Contacto</a>
+
+        {% if current_user.is_authenticated %}
+          <a href="{{ url_for('auth.profile') }}" class="user-pill" title="Ver mi perfil y estadísticas">
+            <i class="fa-solid fa-circle-user"></i>
+            <span>{{ current_user.name or current_user.email.split('@')[0] }}</span>
+            {% if current_user.has_active_pro %}
+              <span class="pro-mini">PRO</span>
+            {% endif %}
+          </a>
+        {% else %}
+          <a href="{{ url_for('auth.login') }}" class="btn-auth">
+            <i class="fa-solid fa-right-to-bracket"></i> Iniciar Sesión
+          </a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-wrap">
+        {% for cat, msg in messages %}
+          <div class="flash {{ cat }}">
+            <i class="fa-solid {{ 'fa-circle-check' if cat == 'success' else 'fa-circle-exclamation' }}"></i>
+            <span>{{ msg }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <main class="main-wrap">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>&copy; 2026 <strong>{{ site_name }}</strong>. Todos los derechos reservados.</div>
+      <div class="footer-links">
+        <a href="{{ url_for('public.studio') }}">Estudio</a>
+        <a href="{{ url_for('public.pricing') }}">Planes y Precios</a>
+        <a href="{{ url_for('public.privacy') }}">Política de Privacidad</a>
+        <a href="{{ url_for('public.terms') }}">Términos y Condiciones</a>
+        <a href="{{ url_for('public.cookies') }}">Cookies y Publicidad</a>
+        <a href="{{ url_for('public.contact') }}">Soporte</a>
+      </div>
+    </div>
+  </footer>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

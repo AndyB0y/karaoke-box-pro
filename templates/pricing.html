@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Planes y Precios · {{ site_name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+  .pricing-head { text-align: center; max-width: 640px; margin: 10px auto 34px; }
+  .pricing-head h1 { font-size: 28px; color: #fff; margin: 0 0 10px; }
+  .pricing-head p { color: #9ca3af; font-size: 14.5px; margin: 0; line-height: 1.5; }
+
+  .plans-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px; align-items: stretch;
+  }
+  .plan-card {
+    background: #16161f; border: 1px solid #282836; border-radius: 18px; padding: 28px 24px;
+    display: flex; flex-direction: column; justify-content: space-between; position: relative;
+  }
+  .plan-card.featured {
+    border: 2px solid #FFD400;
+    background: linear-gradient(160deg, #1e1e2b 0%, #14141d 100%);
+    box-shadow: 0 16px 45px rgba(255, 212, 0, 0.14);
+  }
+  .ribbon {
+    position: absolute; top: -12px; right: 20px; background: #FFD400; color: #000;
+    font-size: 11px; font-weight: 800; padding: 4px 12px; border-radius: 999px;
+    text-transform: uppercase; letter-spacing: .05em;
+  }
+  .plan-name { font-size: 17px; font-weight: 800; color: #fff; margin: 0 0 6px; display: flex; align-items: center; gap: 8px; }
+  .plan-price { font-size: 34px; font-weight: 900; color: #fff; margin: 12px 0; }
+  .plan-price span { font-size: 13.5px; font-weight: 500; color: #9ca3af; }
+
+  .feat-list { list-style: none; padding: 0; margin: 18px 0 26px; display: flex; flex-direction: column; gap: 12px; }
+  .feat-list li { font-size: 13.5px; color: #d4d4d8; display: flex; align-items: flex-start; gap: 9px; line-height: 1.4; }
+  .feat-list li i.ok { color: #10b981; margin-top: 2px; }
+  .feat-list li i.pro { color: #FFD400; margin-top: 2px; }
+  .feat-list li i.no { color: #6b7280; margin-top: 2px; }
+
+  .btn-plan {
+    width: 100%; padding: 12px 16px; border-radius: 10px; font-size: 14px; font-weight: 700;
+    text-align: center; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn-plan.dark { background: #232332; color: #fff; border: 1px solid #333346; }
+  .btn-plan.dark:hover { border-color: #FFD400; }
+  .btn-plan.gold { background: #FFD400; color: #000; }
+  .btn-plan.gold:hover { background: #ffdd33; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="pricing-head">
+  <h1>Elige el plan ideal para tus videos</h1>
+  <p>Empieza gratis sin registrarte, desbloquea videos largos viendo anuncios o pásate a PRO para producir sin límites ni esperas.</p>
+</div>
+
+<div class="plans-grid">
+  <!-- Nivel 1: Invitado -->
+  <div class="plan-card">
+    <div>
+      <div class="plan-name"><i class="fa-solid fa-gift" style="color:#9ca3af;"></i> Prueba Invitado</div>
+      <div class="plan-price">$0 <span>/ sin registro</span></div>
+      <ul class="feat-list">
+        <li><i class="fa-solid fa-check ok"></i> <strong>{{ setting.guest_max_videos }} video gratuito</strong> de prueba</li>
+        <li><i class="fa-solid fa-check ok"></i> Duración de hasta <strong>{{ setting.guest_max_seconds }} segundos</strong></li>
+        <li><i class="fa-solid fa-check ok"></i> Sin anuncios ni tarjeta</li>
+        <li><i class="fa-solid fa-minus no"></i> Cola estándar</li>
+        <li><i class="fa-solid fa-minus no"></i> Marca de agua discreta</li>
+      </ul>
+    </div>
+    <a href="{{ url_for('public.index') }}" class="btn-plan dark">Probar Ahora</a>
+  </div>
+
+  <!-- Nivel 2: Registrado + Anuncios -->
+  <div class="plan-card">
+    <div>
+      <div class="plan-name"><i class="fa-solid fa-user-check" style="color:#10b981;"></i> Cuenta Gratuita</div>
+      <div class="plan-price">$0 <span>/ con anuncios</span></div>
+      <ul class="feat-list">
+        <li><i class="fa-solid fa-check ok"></i> Hasta <strong>{{ setting.daily_user_limit }} videos diarios</strong></li>
+        <li><i class="fa-solid fa-check ok"></i> Videos de hasta <strong>{{ setting.max_video_seconds }} segundos</strong> ({{ setting.max_file_mb }} MB)</li>
+        <li><i class="fa-solid fa-check ok"></i> 1 anuncio por cada {{ setting.seconds_per_ad }}s de video</li>
+        <li><i class="fa-solid fa-check ok"></i> {{ setting.google_login_bonus_credits }} créditos gratis al registrarte</li>
+        <li><i class="fa-solid fa-minus no"></i> Cola estándar</li>
+      </ul>
+    </div>
+    {% if current_user.is_authenticated %}
+      <a href="{{ url_for('public.index') }}" class="btn-plan dark">Ir al Estudio</a>
+    {% else %}
+      <a href="{{ url_for('auth.login') }}" class="btn-plan dark">Crear Cuenta Gratis</a>
+    {% endif %}
+  </div>
+
+  <!-- Nivel 3: Plan PRO Ilimitado -->
+  <div class="plan-card featured">
+    <span class="ribbon"><i class="fa-solid fa-crown"></i> Recomendado</span>
+    <div>
+      <div class="plan-name"><i class="fa-solid fa-crown" style="color:#FFD400;"></i> Plan PRO Ilimitado</div>
+      <div class="plan-price">${{ "%.2f"|format(setting.pro_monthly_price) }} <span>/ mes</span></div>
+      <ul class="feat-list">
+        <li><i class="fa-solid fa-circle-check"></i> <strong>Creador de Estilos Propios:</strong> diseña y guarda hasta 12 plantillas de marca</li>
+<li><i class="fa-solid fa-circle-check"></i> <strong>6 Tipografías Virales:</strong> De Javu Sans, Montserrat, Anton, Poppins, Bangers y Oswald</li>
+        <li><i class="fa-solid fa-bolt pro"></i> <strong>Generaciones ILIMITADAS</strong> sin tope diario</li>
+        <li><i class="fa-solid fa-bolt pro"></i> <strong>Cola Prioritaria VIP</strong> (adelanta turnos y doble velocidad de render)</li>
+        <li><i class="fa-solid fa-bolt pro"></i> <strong>0 Anuncios</strong> — procesamiento instantáneo</li>
+        <li><i class="fa-solid fa-bolt pro"></i> Videos largos de hasta <strong>{{ (setting.pro_max_video_seconds // 60) }} minutos</strong> ({{ setting.pro_max_file_mb }} MB)</li>
+        <li><i class="fa-solid fa-bolt pro"></i> Todos los estilos PRO incluidos y <strong>sin marca de agua</strong></li>
+      </ul>
+    </div>
+    {% if current_user.is_authenticated and current_user.has_active_pro %}
+      <a href="{{ url_for('auth.profile') }}" class="btn-plan gold"><i class="fa-solid fa-circle-check"></i> Plan PRO Activo</a>
+    {% else %}
+      <a href="{{ url_for('public.contact') }}?asunto=Activar+Plan+PRO" class="btn-plan gold">
+        <i class="fa-solid fa-crown"></i> Obtener Plan PRO
+      </a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

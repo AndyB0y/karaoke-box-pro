@@ -1,0 +1,1347 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panel de Administración · {{ site_name }}</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, system-ui, "Segoe UI", sans-serif; margin: 0; background: #0d0d12; color: #e6e6e6; }
+
+  .flash-wrap { max-width: 1240px; margin: 16px auto 0; padding: 0 24px; }
+  .flash { padding: 12px 16px; border-radius: 10px; font-size: 13.5px; font-weight: 600; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+  .flash.success { background: rgba(16, 185, 129, 0.15); border: 1px solid #10b981; color: #6ee7b7; }
+  .flash.error { background: rgba(239, 68, 68, 0.15); border: 1px solid #ef4444; color: #fca5a5; }
+
+  .topbar {
+    background: #14141d; border-bottom: 1px solid #262634; padding: 16px 28px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+  }
+  .topbar h1 { margin: 0; font-size: 18px; color: #fff; display: flex; align-items: center; gap: 10px; }
+  .topbar h1 i { color: #FFD400; }
+  .top-links { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  .container { max-width: 1240px; margin: 24px auto; padding: 0 24px 60px; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; border-bottom: 1px solid #242432; padding-bottom: 14px; }
+  .tab-btn {
+    background: #181823; border: 1px solid #2a2a38; color: #a1a1aa; padding: 9px 15px;
+    border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 7px;
+  }
+  .tab-btn.active { background: #FFD400; color: #000; border-color: #FFD400; }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .grid-2 { display: grid; grid-template-columns: 440px 1fr; gap: 24px; align-items: start; }
+  .grid-equal { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+  @media (max-width: 960px) {
+    .grid-2, .grid-equal { grid-template-columns: 1fr; }
+  }
+
+  .card { background: #16161f; border: 1px solid #272735; border-radius: 14px; padding: 20px; }
+  .card h2 { margin: 0 0 16px; font-size: 15px; color: #fff; display: flex; align-items: center; gap: 8px; }
+  .card h2 i { color: #FFD400; }
+
+  .field { margin-bottom: 13px; }
+  .field label { display: block; font-size: 12px; font-weight: 600; color: #a1a1aa; margin-bottom: 5px; }
+  .field small { display: block; font-size: 11px; color: #71717a; margin-top: 4px; line-height: 1.4; }
+  input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="url"], select, textarea {
+    width: 100%; background: #0f0f16; border: 1px solid #2c2c3c; color: #fff;
+    padding: 9px 11px; border-radius: 8px; font-size: 13px;
+  }
+  input[type="file"] {
+    width: 100%; background: #0f0f16; border: 1px dashed #343448; color: #d4d4d8;
+    padding: 8px 10px; border-radius: 8px; font-size: 12px; cursor: pointer;
+  }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .check-line { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #d4d4d8; margin: 10px 0; cursor: pointer; }
+  .check-line input { width: 16px; height: 16px; accent-color: #FFD400; }
+
+  .btn {
+    background: #FFD400; color: #000; border: 0; padding: 10px 16px; border-radius: 9px;
+    font-size: 13px; font-weight: 700; cursor: pointer; text-decoration: none;
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  }
+  .btn:hover { background: #ffdd33; }
+  .btn-sm { padding: 6px 10px; font-size: 11.5px; border-radius: 7px; }
+  .btn-dark { background: #232331; color: #e4e4e7; border: 1px solid #323244; }
+  .btn-dark:hover { border-color: #FFD400; color: #fff; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; color: #8c8c9e; font-size: 11.5px; text-transform: uppercase; padding: 10px; border-bottom: 1px solid #272735; }
+  td { padding: 11px 10px; border-bottom: 1px solid #1f1f2b; vertical-align: middle; }
+  .badge { padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; }
+  .badge-pro { background: rgba(124, 58, 237, 0.25); color: #c4b5fd; }
+  .badge-free { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+  .badge-ads { background: rgba(255, 212, 0, 0.2); color: #FFD400; }
+  .badge-off { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+
+  .guide-list { margin: 10px 0 0; padding-left: 18px; color: #d4d4d8; font-size: 12.5px; line-height: 1.75; }
+  .guide-list code { background: #1d1d2b; color: #4ade80; padding: 2px 6px; border-radius: 5px; font-size: 11.5px; }
+  .sub-box { background: #111119; border: 1px solid #262635; border-radius: 10px; padding: 14px; margin-bottom: 14px; }
+
+  /* ── Selector de Temas Visuales ── */
+  .theme-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  @media (max-width: 640px) { .theme-grid { grid-template-columns: 1fr; } }
+  .theme-option {
+    border: 2px solid #282838; border-radius: 12px; padding: 12px; cursor: pointer;
+    background: #101018; transition: border-color 0.15s, transform 0.15s; position: relative;
+  }
+  .theme-option:hover { border-color: #52526b; }
+  .theme-option.selected { border-color: #FFD400; background: #171724; }
+  .theme-option input[type="radio"] { position: absolute; opacity: 0; pointer-events: none; }
+  .theme-swatches { display: flex; gap: 5px; margin-bottom: 8px; }
+  .theme-swatch { width: 22px; height: 22px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.2); }
+  .theme-option-title { font-size: 12.5px; font-weight: 800; color: #fff; margin-bottom: 4px; }
+  .theme-option-desc { font-size: 11px; color: #9ca3af; line-height: 1.4; }
+
+  /* ── Cajas de Previsualización de Assets ── */
+  .asset-preview-strip {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    background: #0a0a10; border: 1px solid #262636; border-radius: 9px; padding: 10px 12px; margin-top: 8px;
+  }
+  .asset-thumb-logo { max-height: 36px; max-width: 170px; object-fit: contain; }
+  .asset-thumb-icon { width: 36px; height: 36px; border-radius: 8px; object-fit: contain; background: #181824; padding: 3px; }
+  .asset-thumb-og { width: 110px; height: 58px; border-radius: 6px; object-fit: cover; border: 1px solid #333; }
+
+  /* ── Simulador Social (WhatsApp / Facebook / X) & Google Search ── */
+  .og-sim-card {
+    background: #1c1d24; border: 1px solid #2e303d; border-radius: 12px; overflow: hidden;
+    max-width: 480px; box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+  }
+  .og-sim-img {
+    width: 100%; aspect-ratio: 1200/630; background: #0c0c12;
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+  }
+  .og-sim-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .og-sim-body { padding: 12px 14px; background: #22242e; }
+  .og-sim-domain { font-size: 11px; text-transform: uppercase; color: #9ca3af; letter-spacing: 0.04em; margin-bottom: 4px; }
+  .og-sim-title { font-size: 14.5px; font-weight: 700; color: #fff; margin-bottom: 4px; line-height: 1.3; }
+  .og-sim-desc { font-size: 12.5px; color: #b4b4c4; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+  .google-sim-card {
+    background: #ffffff; color: #202124; border-radius: 12px; padding: 16px 18px;
+    max-width: 540px; font-family: Arial, sans-serif;
+  }
+  .google-sim-header { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .google-sim-fav {
+    width: 26px; height: 26px; border-radius: 50%; background: #f1f3f4;
+    display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0;
+  }
+  .google-sim-fav img { width: 18px; height: 18px; object-fit: contain; }
+  .google-sim-site { font-size: 13px; color: #202124; line-height: 1.2; }
+  .google-sim-url { font-size: 11.5px; color: #4d5156; }
+  .google-sim-title { font-size: 18px; color: #1a0dab; font-weight: 400; margin: 2px 0 4px; line-height: 1.3; }
+  .google-sim-desc { font-size: 13px; color: #4d5156; line-height: 1.45; }
+</style>
+</head>
+<body>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-wrap">
+      {% for cat, msg in messages %}
+        <div class="flash {{ cat }}">
+          <i class="fa-solid {{ 'fa-circle-check' if cat == 'success' else 'fa-circle-exclamation' }}"></i>
+          <span>{{ msg }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<div class="topbar">
+  <h1><i class="fa-solid fa-sliders"></i> Panel de Control · {{ site_name }}</h1>
+  <div class="top-links">
+    <a href="{{ url_for('public.index') }}" class="btn btn-dark" target="_blank">
+      <i class="fa-solid fa-house"></i> Ver Home
+    </a>
+    <a href="{{ url_for('public.studio') }}" class="btn btn-dark">
+      <i class="fa-solid fa-wand-magic-sparkles"></i> Ir al Estudio
+    </a>
+    <a href="{{ url_for('auth.profile') }}" class="btn btn-dark">
+      <i class="fa-solid fa-circle-user"></i> Mi Perfil
+    </a>
+    <a href="{{ url_for('admin.logout') }}" class="btn btn-dark">
+      <i class="fa-solid fa-right-from-bracket"></i> Salir
+    </a>
+  </div>
+</div>
+
+<div class="container">
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="branding" onclick="switchTab('branding', this)">
+      <i class="fa-solid fa-palette"></i> Apariencia, Marca & SEO
+    </button>
+    <button class="tab-btn" data-tab="home" onclick="switchTab('home', this)">
+      <i class="fa-solid fa-house"></i> Home & Contacto
+    </button>
+    <button class="tab-btn" data-tab="settings" onclick="switchTab('settings', this)">
+      <i class="fa-solid fa-server"></i> Planes, Límites & Servidor
+    </button>
+    <button class="tab-btn" data-tab="auth" onclick="switchTab('auth', this)">
+      <i class="fa-brands fa-google"></i> Google Login & Correo
+    </button>
+    <button class="tab-btn" data-tab="ads" onclick="switchTab('ads', this)">
+      <i class="fa-solid fa-rectangle-ad"></i> Monetización & AdSense
+    </button>
+    <button class="tab-btn" data-tab="styles" onclick="switchTab('styles', this)">
+      <i class="fa-solid fa-swatchbook"></i> Estilos ({{ styles|length }})
+    </button>
+    <button class="tab-btn" data-tab="promos" onclick="switchTab('promos', this)">
+      <i class="fa-solid fa-ticket"></i> Promos ({{ promos|length }})
+    </button>
+    <button class="tab-btn" data-tab="users" onclick="switchTab('users', this)">
+      <i class="fa-solid fa-users"></i> Usuarios ({{ users|length }})
+    </button>
+  </div>
+
+  <!-- ══════════════ TAB NUEVO: APARIENCIA, MARCA & MÓDULO SEO ══════════════ -->
+  <div id="tab-branding" class="tab-panel active">
+    <form method="POST" action="{{ url_for('admin.save_branding_seo') }}" enctype="multipart/form-data">
+      <div class="grid-equal">
+        <!-- Columna Izquierda: Selector de Tema + Identidad Visual (Logos) -->
+        <div style="display:flex; flex-direction:column; gap:20px;">
+          <div class="card">
+            <h2><i class="fa-solid fa-brush"></i> Estilo Visual Global del Sitio (3 Temas)</h2>
+            <p style="font-size:12px; color:#9ca3af; margin:0 0 12px;">
+              Cambia la personalidad visual completa de toda la plataforma (Home, Estudio, Planes, Login y Legal).
+            </p>
+            <div class="theme-grid">
+              {% for tid, tinfo in site_themes.items() %}
+              <label class="theme-option {{ 'selected' if setting.site_theme == tid else '' }}" onclick="selectThemeCard(this)">
+                <input type="radio" name="site_theme" value="{{ tid }}" {{ 'checked' if setting.site_theme == tid else '' }}>
+                <div class="theme-swatches">
+                  <span class="theme-swatch" style="background:{{ tinfo.bg_main }};" title="Fondo Principal"></span>
+                  <span class="theme-swatch" style="background:{{ tinfo.bg_card }};" title="Tarjetas"></span>
+                  <span class="theme-swatch" style="background:{{ tinfo.accent }};" title="Color Acento"></span>
+                </div>
+                <div class="theme-option-title">{{ tinfo.name }}</div>
+                <div class="theme-option-desc">{{ tinfo.desc }}</div>
+              </label>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="card">
+            <h2><i class="fa-solid fa-image"></i> Identidad de Marca (Logo, Ícono & Miniatura Social)</h2>
+
+            <div class="field">
+              <label>Nombre Comercial de la Plataforma</label>
+              <input type="text" name="site_name_custom" id="inp-site-name" value="{{ setting.site_name_custom }}"
+                     oninput="updateSeoPreviews()" placeholder="Ej. Karaoke Box Pro" required>
+            </div>
+
+            <!-- 1. Logo Rectangular -->
+            <div class="sub-box">
+              <label style="font-size:12.5px; font-weight:700; color:#fff; display:block; margin-bottom:4px;">
+                1. Logo Rectangular (Barra Superior / Navbar)
+              </label>
+              <small style="color:#9ca3af; display:block; margin-bottom:8px;">
+                Recomendado: PNG o SVG transparente de <strong>240×60 px</strong>. Si no subes uno, se mostrará el ícono + nombre.
+              </small>
+              <input type="file" name="logo_file" accept=".png,.jpg,.jpeg,.webp,.svg" onchange="previewLocalImg(this, 'prev-logo-img')">
+              <div class="asset-preview-strip">
+                <div style="display:flex; align-items:center; gap:10px;">
+                  {% if setting.logo_url %}
+                    <img id="prev-logo-img" src="{{ setting.logo_url }}" class="asset-thumb-logo" alt="Logo actual">
+                  {% else %}
+                    <img id="prev-logo-img" src="" class="asset-thumb-logo" style="display:none;" alt="Logo preview">
+                    <span style="font-size:11.5px; color:#71717a;">Sin logo cargado (usando texto por defecto)</span>
+                  {% endif %}
+                </div>
+                {% if setting.logo_url %}
+                <label class="check-line" style="margin:0; font-size:11.5px; color:#fca5a5;">
+                  <input type="checkbox" name="clear_logo" value="1"> Quitar logo
+                </label>
+                {% endif %}
+              </div>
+            </div>
+
+            <!-- 2. Ícono / Favicon -->
+            <div class="sub-box">
+              <label style="font-size:12.5px; font-weight:700; color:#fff; display:block; margin-bottom:4px;">
+                2. Ícono del Sitio (Favicon & Resultados Google)
+              </label>
+              <small style="color:#9ca3af; display:block; margin-bottom:8px;">
+                Recomendado: Cuadrado <strong>64×64 px</strong> o <strong>180×180 px</strong> (PNG, ICO o SVG).
+              </small>
+              <input type="file" name="favicon_file" accept=".png,.ico,.svg,.webp,.jpg" onchange="previewLocalImg(this, 'prev-fav-img', 'sim-google-fav-img')">
+              <div class="asset-preview-strip">
+                <div style="display:flex; align-items:center; gap:10px;">
+                  {% if setting.favicon_url %}
+                    <img id="prev-fav-img" src="{{ setting.favicon_url }}" class="asset-thumb-icon" alt="Favicon">
+                    <span style="font-size:11.5px; color:#a1a1aa;">Favicon activo</span>
+                  {% else %}
+                    <img id="prev-fav-img" src="" class="asset-thumb-icon" style="display:none;" alt="Favicon">
+                    <span style="font-size:11.5px; color:#71717a;">Sin favicon personalizado</span>
+                  {% endif %}
+                </div>
+                {% if setting.favicon_url %}
+                <label class="check-line" style="margin:0; font-size:11.5px; color:#fca5a5;">
+                  <input type="checkbox" name="clear_favicon" value="1"> Quitar ícono
+                </label>
+                {% endif %}
+              </div>
+            </div>
+
+            <!-- 3. Miniatura Social OpenGraph -->
+            <div class="sub-box" style="margin-bottom:0;">
+              <label style="font-size:12.5px; font-weight:700; color:#fff; display:block; margin-bottom:4px;">
+                3. Miniatura al Compartir en Redes (OpenGraph / WhatsApp / X)
+              </label>
+              <small style="color:#9ca3af; display:block; margin-bottom:8px;">
+                Recomendado: Horizontal <strong>1200×630 px</strong> (JPG, PNG o WebP). Es la portada que aparece al pegar tu enlace.
+              </small>
+              <input type="file" name="og_image_file" accept=".png,.jpg,.jpeg,.webp" onchange="previewLocalImg(this, 'prev-og-img', 'sim-og-card-img')">
+              <div class="asset-preview-strip">
+                <div style="display:flex; align-items:center; gap:10px;">
+                  {% if setting.og_image_url %}
+                    <img id="prev-og-img" src="{{ setting.og_image_url }}" class="asset-thumb-og" alt="OG Image">
+                    <span style="font-size:11.5px; color:#a1a1aa;">Portada social lista (1200×630)</span>
+                  {% else %}
+                    <img id="prev-og-img" src="" class="asset-thumb-og" style="display:none;" alt="OG Image">
+                    <span style="font-size:11.5px; color:#71717a;">Sin miniatura social subida</span>
+                  {% endif %}
+                </div>
+                {% if setting.og_image_url %}
+                <label class="check-line" style="margin:0; font-size:11.5px; color:#fca5a5;">
+                  <input type="checkbox" name="clear_og_image" value="1"> Quitar miniatura
+                </label>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Columna Derecha: Vista Previa en Vivo (Redes + Google) & Módulo SEO -->
+        <div style="display:flex; flex-direction:column; gap:20px;">
+          <div class="card">
+            <h2><i class="fa-solid fa-share-nodes"></i> Vista Previa al Compartir en Redes y Google</h2>
+
+            <div style="margin-bottom:16px;">
+              <span style="font-size:11.5px; font-weight:700; color:#a1a1aa; display:block; margin-bottom:8px;">
+                <i class="fa-brands fa-whatsapp" style="color:#25D366;"></i> / <i class="fa-brands fa-facebook" style="color:#1877F2;"></i> / <i class="fa-brands fa-x-twitter"></i> Tarjeta Social (OpenGraph)
+              </span>
+              <div class="og-sim-card">
+                <div class="og-sim-img">
+                  {% if setting.og_image_url %}
+                    <img id="sim-og-card-img" src="{{ setting.og_image_url }}" alt="Vista previa OpenGraph">
+                  {% else %}
+                    <img id="sim-og-card-img" src="" style="display:none;" alt="Vista previa OpenGraph">
+                    <div id="sim-og-placeholder" style="text-align:center; color:#71717a; padding:20px;">
+                      <i class="fa-regular fa-image" style="font-size:28px; display:block; margin-bottom:6px;"></i>
+                      <span style="font-size:12px;">Sube una miniatura 1200×630 para ver la portada aquí</span>
+                    </div>
+                  {% endif %}
+                </div>
+                <div class="og-sim-body">
+                  <div class="og-sim-domain" id="sim-og-domain">{{ request.host }}</div>
+                  <div class="og-sim-title" id="sim-og-title">{{ setting.seo_title }}</div>
+                  <div class="og-sim-desc" id="sim-og-desc">{{ setting.seo_description }}</div>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <span style="font-size:11.5px; font-weight:700; color:#a1a1aa; display:block; margin-bottom:8px;">
+                <i class="fa-brands fa-google" style="color:#4285F4;"></i> Resultado en Búsqueda de Google
+              </span>
+              <div class="google-sim-card">
+                <div class="google-sim-header">
+                  <div class="google-sim-fav">
+                    {% if setting.favicon_url %}
+                      <img id="sim-google-fav-img" src="{{ setting.favicon_url }}" alt="Favicon">
+                    {% else %}
+                      <img id="sim-google-fav-img" src="" style="display:none;" alt="Favicon">
+                      <i id="sim-google-fav-fallback" class="fa-solid fa-closed-captioning" style="font-size:12px; color:#5f6368;"></i>
+                    {% endif %}
+                  </div>
+                  <div>
+                    <div class="google-sim-site" id="sim-google-site">{{ setting.site_name_custom }}</div>
+                    <div class="google-sim-url" id="sim-google-url">{{ setting.seo_canonical_url or request.url_root.rstrip('/') }}</div>
+                  </div>
+                </div>
+                <div class="google-sim-title" id="sim-google-title">{{ setting.seo_title }}</div>
+                <div class="google-sim-desc" id="sim-google-desc">{{ setting.seo_description }}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2><i class="fa-solid fa-magnifying-glass-chart"></i> Módulo SEO & Etiquetas Meta (&lt;head&gt;)</h2>
+
+            <div class="field">
+              <div style="display:flex; justify-content:space-between;">
+                <label>Título SEO Principal (&lt;title&gt; y og:title)</label>
+                <small id="seo-title-count" style="margin:0;">{{ setting.seo_title|length }}/65</small>
+              </div>
+              <input type="text" name="seo_title" id="inp-seo-title" value="{{ setting.seo_title }}"
+                     oninput="updateSeoPreviews()" maxlength="120" required>
+            </div>
+
+            <div class="field">
+              <div style="display:flex; justify-content:space-between;">
+                <label>Meta Descripción (&lt;meta name="description"&gt;)</label>
+                <small id="seo-desc-count" style="margin:0;">{{ setting.seo_description|length }}/160</small>
+              </div>
+              <textarea name="seo_description" id="inp-seo-desc" rows="3"
+                        oninput="updateSeoPreviews()" maxlength="320" required>{{ setting.seo_description }}</textarea>
+            </div>
+
+            <div class="field">
+              <label>Palabras Clave (Keywords separadas por coma)</label>
+              <input type="text" name="seo_keywords" value="{{ setting.seo_keywords }}"
+                     placeholder="subtitulos karaoke, subtitulos ia, subtitulos tiktok, reels">
+            </div>
+
+            <div class="row-2">
+              <div class="field">
+                <label>Indexación de Buscadores (Robots)</label>
+                <select name="seo_robots">
+                  <option value="index, follow" {{ 'selected' if setting.seo_robots == 'index, follow' else '' }}>index, follow (Indexar todo)</option>
+                  <option value="noindex, nofollow" {{ 'selected' if setting.seo_robots == 'noindex, nofollow' else '' }}>noindex, nofollow (Ocultar en desarrollo)</option>
+                  <option value="index, nofollow" {{ 'selected' if setting.seo_robots == 'index, nofollow' else '' }}>index, nofollow</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>URL Canónica Principal (Opcional)</label>
+                <input type="url" name="seo_canonical_url" id="inp-seo-canonical" value="{{ setting.seo_canonical_url }}"
+                       oninput="updateSeoPreviews()" placeholder="https://tudominio.com">
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Código de Verificación Google Search Console (content="...")</label>
+              <input type="text" name="google_site_verification" value="{{ setting.google_site_verification }}"
+                     placeholder="Pega aquí solo el código alfanumérico de verificación">
+            </div>
+
+            <div class="field" style="margin-bottom:0;">
+              <label>Etiquetas HTML / Scripts / Schema JSON-LD Extra en &lt;head&gt;</label>
+              <textarea name="seo_head_extra" rows="4" style="font-family:monospace; font-size:12px;"
+                        placeholder="<!-- Pega aquí Google Analytics (gtag.js), Meta Pixel, Schema.org JSON-LD o etiquetas meta adicionales -->">{{ setting.seo_head_extra or '' }}</textarea>
+              <small>Se insertará de forma global dentro de la etiqueta <code>&lt;head&gt;</code> de todas las páginas públicas.</small>
+            </div>
+          </div>
+
+          <button type="submit" class="btn" style="width:100%; padding:13px; font-size:14px;">
+            <i class="fa-solid fa-floppy-disk"></i> Guardar Apariencia, Marca y SEO
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- ══════════════ TAB 0: HOME & CONTACTO ══════════════ -->
+  <div id="tab-home" class="tab-panel">
+    <form method="POST" action="{{ url_for('admin.save_home') }}">
+      <div class="grid-2">
+        <div>
+          <div class="card" style="margin-bottom:20px;">
+            <h2><i class="fa-solid fa-envelope"></i> Correo Oficial de Contacto</h2>
+            <div class="field" style="margin-bottom:0;">
+              <label>Correo donde llegarán los mensajes de /contacto y mostrado en la web</label>
+              <input type="email" name="contact_email" value="{{ setting.contact_email }}" placeholder="soporte@tudominio.com" required>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:20px;">
+            <h2><i class="fa-solid fa-bullhorn"></i> Portada Principal (Hero)</h2>
+            <div class="field">
+              <label>Etiqueta Superior (Badge)</label>
+              <input type="text" name="home_hero_badge" value="{{ setting.home_hero_badge }}">
+            </div>
+            <div class="field">
+              <label>Título Principal (H1)</label>
+              <input type="text" name="home_hero_title" value="{{ setting.home_hero_title }}" required>
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label>Subtítulo / Descripción</label>
+              <textarea name="home_hero_subtitle" rows="3">{{ setting.home_hero_subtitle }}</textarea>
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+              <h2 style="margin:0;"><i class="fa-solid fa-list-ol"></i> Apartado "¿Cómo Funciona?"</h2>
+              <button type="button" class="btn btn-sm" onclick="addStepRow()">
+                <i class="fa-solid fa-plus"></i> Paso
+              </button>
+            </div>
+
+            <div id="steps-editor-list" style="display:flex; flex-direction:column; gap:10px;">
+              {% for st in setting.home_steps %}
+              <div class="sub-box step-editor-row" style="margin-bottom:0;">
+                <div style="display:flex; gap:6px; margin-bottom:6px;">
+                  <input type="text" name="step_icons[]" value="{{ st.icon }}" placeholder="Clase FontAwesome (ej. fa-solid fa-bolt)" style="width:45%;">
+                  <input type="text" name="step_titles[]" value="{{ st.title }}" placeholder="Título del paso" style="width:55%;">
+                  <button type="button" class="btn btn-dark btn-sm" onclick="this.closest('.step-editor-row').remove()" title="Quitar paso">
+                    <i class="fa-solid fa-trash" style="color:#f87171;"></i>
+                  </button>
+                </div>
+                <textarea name="step_descs[]" rows="2" placeholder="Descripción clara del paso...">{{ st.desc }}</textarea>
+              </div>
+              {% endfor %}
+            </div>
+            <small style="display:block; font-size:11px; color:#71717a; margin-top:8px;">
+              Puedes usar cualquier ícono de FontAwesome 6 (ej. <code>fa-solid fa-cloud-arrow-up</code>, <code>fa-solid fa-wand-magic-sparkles</code>, <code>fa-solid fa-download</code>).
+            </small>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:20px;">
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+              <h2 style="margin:0;"><i class="fa-solid fa-sliders"></i> Videos del Slider Principal (Hero)</h2>
+              <button type="button" class="btn btn-sm" onclick="addMediaRow('hero-slider-list', 'slider_titles[]', 'slider_urls[]')">
+                <i class="fa-solid fa-plus"></i> Agregar Video
+              </button>
+            </div>
+            <p style="font-size:12px; color:#9ca3af; margin:0 0 12px;">
+              Soporta enlaces de <strong>YouTube</strong> (videos normales o Shorts) y enlaces directos <strong>.mp4 / .webm</strong>.
+            </p>
+
+            <div id="hero-slider-list" style="display:flex; flex-direction:column; gap:8px;">
+              {% set s_items = setting.slider_media_items %}
+              {% if s_items %}
+                {% for it in s_items %}
+                <div class="media-row" style="display:flex; gap:6px; align-items:center;">
+                  <input type="text" name="slider_titles[]" value="{{ it.title }}" placeholder="Título (ej. Estilo Amarillo Solar)" style="width:38%;">
+                  <input type="text" name="slider_urls[]" value="{{ it.url }}" placeholder="https://youtube.com/... o https://.../demo.mp4" style="width:62%;">
+                  <button type="button" class="btn btn-dark btn-sm" onclick="this.closest('.media-row').remove()">
+                    <i class="fa-solid fa-trash" style="color:#f87171;"></i>
+                  </button>
+                </div>
+                {% endfor %}
+              {% else %}
+                <div class="media-row" style="display:flex; gap:6px; align-items:center;">
+                  <input type="text" name="slider_titles[]" value="" placeholder="Título (ej. Estilo Amarillo Solar)" style="width:38%;">
+                  <input type="text" name="slider_urls[]" value="" placeholder="https://youtube.com/... o https://.../demo.mp4" style="width:62%;">
+                  <button type="button" class="btn btn-dark btn-sm" onclick="this.closest('.media-row').remove()">
+                    <i class="fa-solid fa-trash" style="color:#f87171;"></i>
+                  </button>
+                </div>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+              <h2 style="margin:0;"><i class="fa-solid fa-film"></i> Galería: Subtítulos Generados por Usuarios</h2>
+              <button type="button" class="btn btn-sm" onclick="addMediaRow('showcase-list', 'showcase_titles[]', 'showcase_urls[]')">
+                <i class="fa-solid fa-plus"></i> Agregar Muestra
+              </button>
+            </div>
+            <p style="font-size:12px; color:#9ca3af; margin:0 0 12px;">
+              Configura aquí los videos de demostración que aparecerán en la cuadrícula inferior del Home (YouTube o MP4 directo).
+            </p>
+
+            <div id="showcase-list" style="display:flex; flex-direction:column; gap:8px;">
+              {% set sh_items = setting.showcase_media_items %}
+              {% if sh_items %}
+                {% for it in sh_items %}
+                <div class="media-row" style="display:flex; gap:6px; align-items:center;">
+                  <input type="text" name="showcase_titles[]" value="{{ it.title }}" placeholder="Etiqueta (ej. Reel Podcast · Neón)" style="width:38%;">
+                  <input type="text" name="showcase_urls[]" value="{{ it.url }}" placeholder="https://youtube.com/... o https://.../muestra.mp4" style="width:62%;">
+                  <button type="button" class="btn btn-dark btn-sm" onclick="this.closest('.media-row').remove()">
+                    <i class="fa-solid fa-trash" style="color:#f87171;"></i>
+                  </button>
+                </div>
+                {% endfor %}
+              {% else %}
+                <div class="media-row" style="display:flex; gap:6px; align-items:center;">
+                  <input type="text" name="showcase_titles[]" value="" placeholder="Etiqueta (ej. Reel Podcast · Neón)" style="width:38%;">
+                  <input type="text" name="showcase_urls[]" value="" placeholder="https://youtube.com/... o https://.../muestra.mp4" style="width:62%;">
+                  <button type="button" class="btn btn-dark btn-sm" onclick="this.closest('.media-row').remove()">
+                    <i class="fa-solid fa-trash" style="color:#f87171;"></i>
+                  </button>
+                </div>
+              {% endif %}
+            </div>
+          </div>
+
+          <button type="submit" class="btn" style="width:100%; padding:13px; font-size:14px;">
+            <i class="fa-solid fa-floppy-disk"></i> Guardar Todo el Home y Correo de Contacto
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- ══════════════ TAB 1: PLANES, LÍMITES Y SERVIDOR ══════════════ -->
+  <div id="tab-settings" class="tab-panel">
+    <div class="card" style="max-width:720px;">
+      <h2><i class="fa-solid fa-shield-halved"></i> Configuración de los 3 Niveles y Capacidad del Servidor</h2>
+      <form method="POST" action="{{ url_for('admin.save_settings') }}">
+        <h3 style="font-size:13px; color:#FFD400; margin:12px 0 8px;">1. Invitados Sin Registro (Renovación Diaria)</h3>
+        <div class="row-2">
+          <div class="field">
+            <label>Videos Diarios Permitidos por Invitado</label>
+            <input type="number" name="guest_max_videos" value="{{ setting.guest_max_videos }}" min="0" max="10" required>
+          </div>
+          <div class="field">
+            <label>Duración Máxima Invitado (seg)</label>
+            <input type="number" name="guest_max_seconds" value="{{ setting.guest_max_seconds }}" min="5" max="120" required>
+          </div>
+        </div>
+
+        <h3 style="font-size:13px; color:#FFD400; margin:16px 0 8px;">2. Usuarios Registrados con Google (Gratis + Anuncios)</h3>
+        <div class="row-2">
+          <div class="field">
+            <label>Segundos de Video por cada Anuncio</label>
+            <input type="number" name="seconds_per_ad" value="{{ setting.seconds_per_ad }}" min="1" max="300" required>
+          </div>
+          <div class="field">
+            <label>Duración Máxima Registrado (seg)</label>
+            <input type="number" name="max_video_seconds" value="{{ setting.max_video_seconds }}" min="10" max="1800" required>
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label>Límite Diario de Videos (Plan Gratis)</label>
+            <input type="number" name="daily_user_limit" value="{{ setting.daily_user_limit }}" min="1" max="500" required>
+          </div>
+          <div class="field">
+            <label>Peso Máximo Archivo Gratis (MB)</label>
+            <input type="number" name="max_file_mb" value="{{ setting.max_file_mb }}" min="10" max="1000" required>
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label>Anuncio(s) Extra por Estilo PRO</label>
+            <input type="number" name="pro_style_extra_ads" value="{{ setting.pro_style_extra_ads }}" min="0" max="5" required>
+          </div>
+          <div class="field">
+            <label>Créditos Regalo al Registrarse con Google</label>
+            <input type="number" name="google_login_bonus_credits" value="{{ setting.google_login_bonus_credits }}" min="0" max="50" required>
+          </div>
+        </div>
+
+        <h3 style="font-size:13px; color:#FFD400; margin:16px 0 8px;">3. Plan PRO Ilimitado (De Paga + Cola Prioritaria VIP)</h3>
+        <div class="row-2">
+          <div class="field">
+            <label>Precio Mensual PRO (USD)</label>
+            <input type="number" step="0.01" name="pro_monthly_price" value="{{ setting.pro_monthly_price }}" min="0" required>
+          </div>
+          <div class="field">
+            <label>Duración Máxima PRO (seg)</label>
+            <input type="number" name="pro_max_video_seconds" value="{{ setting.pro_max_video_seconds }}" min="30" max="3600" required>
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label>Peso Máximo Archivo PRO (MB)</label>
+            <input type="number" name="pro_max_file_mb" value="{{ setting.pro_max_file_mb }}" min="50" max="2000" required>
+          </div>
+          <div class="field">
+            <label>Renders Simultáneos en Servidor (CPU Guard)</label>
+            <input type="number" name="max_concurrent_jobs" value="{{ setting.max_concurrent_jobs }}" min="1" max="8" required>
+          </div>
+        </div>
+
+        <label class="check-line">
+          <input type="checkbox" name="watermark_guest" value="1" {{ 'checked' if setting.watermark_guest else '' }}>
+          <span>Añadir marca de agua en la prueba diaria de invitados</span>
+        </label>
+        <label class="check-line">
+          <input type="checkbox" name="watermark_logged_in" value="1" {{ 'checked' if setting.watermark_logged_in else '' }}>
+          <span>Añadir marca de agua a usuarios registrados gratuitos (PRO nunca lleva)</span>
+        </label>
+        <button type="submit" class="btn" style="margin-top:14px;">
+          <i class="fa-solid fa-floppy-disk"></i> Guardar Configuración
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ══════════════ TAB 2: GOOGLE OAUTH & ACTIVACIÓN POR CORREO ══════════════ -->
+  <div id="tab-auth" class="tab-panel">
+    <div class="grid-2">
+      <div class="card">
+        <h2><i class="fa-brands fa-google"></i> Credenciales Google OAuth & Correo SMTP</h2>
+        <form method="POST" action="{{ url_for('admin.save_auth_google') }}">
+          <div class="sub-box">
+            <strong style="font-size:12px; color:#FFD400; display:block; margin-bottom:8px;">
+              <i class="fa-brands fa-google" style="color:#ea4335;"></i> Registro e Inicio de Sesión con Google
+            </strong>
+
+            <div class="field">
+              <label>URI de Redirección Autorizada (Copiar en Google Cloud)</label>
+              <div style="display:flex; gap:6px;">
+                <input type="text" id="google-callback-uri" readonly
+                       value="{{ url_for('auth.google_callback', _external=True) }}"
+                       style="font-family:monospace; color:#4ade80; font-size:12px;">
+                <button type="button" class="btn btn-sm"
+                        onclick="navigator.clipboard.writeText(document.getElementById('google-callback-uri').value); alert('¡URI copiada al portapapeles!');">
+                  <i class="fa-regular fa-copy"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Google Client ID</label>
+              <input type="text" name="google_client_id" value="{{ setting.google_client_id }}"
+                     placeholder="123456789-xxxx.apps.googleusercontent.com">
+            </div>
+
+            <div class="field" style="margin-bottom:0;">
+              <label>Google Client Secret {{ '(Guardado ✓)' if setting.google_client_secret else '' }}</label>
+              <input type="password" name="google_client_secret" value=""
+                     placeholder="{{ '•••••••••••• (vacío para conservar)' if setting.google_client_secret else 'GOCSPX-xxxxxxxxxxxx' }}">
+            </div>
+          </div>
+
+          <div class="sub-box">
+            <strong style="font-size:12px; color:#FFD400; display:block; margin-bottom:8px;">
+              <i class="fa-solid fa-envelope-circle-check" style="color:#10b981;"></i> Activación de Cuenta por Correo (SMTP)
+            </strong>
+
+            <label class="check-line">
+              <input type="checkbox" name="require_email_verification" value="1" {{ 'checked' if setting.require_email_verification else '' }}>
+              <span>Enviar enlace de activación al correo cuando un usuario nuevo se registre con Google</span>
+            </label>
+
+            <div class="row-2">
+              <div class="field">
+                <label>Servidor SMTP</label>
+                <input type="text" name="smtp_host" value="{{ setting.smtp_host }}" placeholder="smtp.gmail.com">
+              </div>
+              <div class="field">
+                <label>Puerto SMTP</label>
+                <input type="number" name="smtp_port" value="{{ setting.smtp_port }}" placeholder="587">
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Nombre del Remitente</label>
+              <input type="text" name="smtp_from_name" value="{{ setting.smtp_from_name }}" placeholder="Karaoke Box Pro">
+            </div>
+
+            <div class="field">
+              <label>Correo Remitente (Usuario SMTP)</label>
+              <input type="email" name="smtp_user" value="{{ setting.smtp_user }}" placeholder="tucorreo@gmail.com">
+            </div>
+
+            <div class="field" style="margin-bottom:0;">
+              <label>Contraseña de Aplicación SMTP {{ '(Guardada ✓)' if setting.smtp_password else '' }}</label>
+              <input type="password" name="smtp_password" value=""
+                     placeholder="{{ '•••••••••••• (vacío para conservar)' if setting.smtp_password else 'Contraseña de aplicación de 16 caracteres' }}">
+            </div>
+          </div>
+
+          <button type="submit" class="btn" style="width:100%;">
+            <i class="fa-solid fa-floppy-disk"></i> Guardar Google & Correo SMTP
+          </button>
+        </form>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:18px;">
+        <div class="card">
+          <h2><i class="fa-solid fa-book-open"></i> Guía: ¿Cómo crear la App en Google Cloud para Login?</h2>
+          <ol class="guide-list">
+            <li>Entra a <strong>Google Cloud Console</strong> (<a href="https://console.cloud.google.com/" target="_blank" style="color:#FFD400;">console.cloud.google.com</a>) y crea un <strong>Proyecto nuevo</strong>.</li>
+            <li>Ve a <strong>APIs y servicios → Pantalla de consentimiento de OAuth</strong>, elige <strong>Externo</strong>, añade tu dominio autorizado y publica la app.</li>
+            <li>Ve a <strong>Credenciales → + Crear credenciales → ID de cliente de OAuth → Aplicación web</strong>.</li>
+            <li>En <strong>URIs de redireccionamiento autorizados</strong> pega:<br><code>{{ url_for('auth.google_callback', _external=True) }}</code></li>
+            <li>Copia el <strong>Client ID</strong> y <strong>Client Secret</strong> a la izquierda y guarda.</li>
+          </ol>
+        </div>
+
+        <div class="card">
+          <h2><i class="fa-solid fa-paper-plane"></i> Probar Envío de Correo SMTP</h2>
+          <form method="POST" action="{{ url_for('admin.test_smtp_email') }}" style="display:flex; gap:8px;">
+            <input type="email" name="test_email" placeholder="destinatario@ejemplo.com" required>
+            <button type="submit" class="btn btn-dark" style="white-space:nowrap;">
+              <i class="fa-solid fa-paper-plane"></i> Enviar Prueba
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ TAB 3: MONETIZACIÓN & ADSENSE ══════════════ -->
+  <div id="tab-ads" class="tab-panel">
+    <div class="grid-2">
+      <div class="card">
+        <h2><i class="fa-solid fa-rectangle-ad"></i> Centro de Monetización y AdSense</h2>
+        <form method="POST" action="{{ url_for('admin.save_ads') }}">
+          <div class="field">
+            <label>Modo de Anuncio Recompensado (Modal de Generación)</label>
+            <select name="ad_provider" id="ad-provider-sel" onchange="toggleAdFields()">
+              <option value="youtube" {{ 'selected' if setting.ad_provider == 'youtube' else '' }}>
+                1. Pool de Videos de YouTube (Rotación aleatoria)
+              </option>
+              <option value="adsense" {{ 'selected' if setting.ad_provider == 'adsense' else '' }}>
+                2. Google AdSense Completo
+              </option>
+              <option value="demo" {{ 'selected' if setting.ad_provider == 'demo' else '' }}>
+                3. Temporizador Interno Demo
+              </option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Segundos obligatorios por cada anuncio visto</label>
+            <input type="number" name="ad_duration_seconds" value="{{ setting.ad_duration_seconds }}" min="5" max="120" required>
+          </div>
+
+          <div id="box-youtube-cfg" class="sub-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <strong style="font-size:12px; color:#FFD400;">
+                <i class="fa-brands fa-youtube" style="color:#ef4444;"></i> Pool de Videos YouTube ({{ setting.youtube_video_ids|length }} activos)
+              </strong>
+              <button type="button" class="btn btn-sm" onclick="addYoutubeInput()">
+                <i class="fa-solid fa-plus"></i> Agregar otro video
+              </button>
+            </div>
+
+            <div id="yt-pool-list" style="display:flex; flex-direction:column; gap:8px;">
+              {% set yt_urls = setting.youtube_urls_list %}
+              {% if yt_urls %}
+                {% for u in yt_urls %}
+                <div class="yt-pool-row" style="display:flex; gap:6px; align-items:center;">
+                  <input type="text" name="ad_youtube_urls[]" value="{{ u }}" placeholder="https://www.youtube.com/watch?v=...">
+                  <button type="button" class="btn btn-dark btn-sm" onclick="removeYoutubeInput(this)">
+                    <i class="fa-solid fa-trash" style="color:#f87171;"></i>
+                  </button>
+                </div>
+                {% endfor %}
+              {% else %}
+                <div class="yt-pool-row" style="display:flex; gap:6px; align-items:center;">
+                  <input type="text" name="ad_youtube_urls[]" value="" placeholder="https://www.youtube.com/watch?v=...">
+                  <button type="button" class="btn btn-dark btn-sm" onclick="removeYoutubeInput(this)">
+                    <i class="fa-solid fa-trash" style="color:#f87171;"></i>
+                  </button>
+                </div>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="sub-box">
+            <strong style="font-size:12px; color:#FFD400; display:block; margin-bottom:8px;">
+              <i class="fa-brands fa-google" style="color:#4285F4;"></i> Suite Completa Google AdSense
+            </strong>
+
+            <div class="field">
+              <label>ID de Editor (Publisher ID)</label>
+              <input type="text" name="adsense_client_id" value="{{ setting.adsense_client_id or env_adsense_client }}" placeholder="ca-pub-1234567890123456">
+            </div>
+
+            <label class="check-line">
+              <input type="checkbox" name="adsense_auto_ads" value="1" {{ 'checked' if setting.adsense_auto_ads else '' }}>
+              <span>Activar Script Global / Anuncios Automáticos (Auto Ads)</span>
+            </label>
+
+            <div class="field">
+              <label>Slot ID · Modal de Generación</label>
+              <input type="text" name="adsense_slot_id" value="{{ setting.adsense_slot_id }}" placeholder="Ej. 1122334455">
+            </div>
+
+            <div class="row-2">
+              <div class="field">
+                <label>Slot ID · Banner Superior</label>
+                <input type="text" name="adsense_slot_top" value="{{ setting.adsense_slot_top }}" placeholder="Opcional">
+              </div>
+              <div class="field">
+                <label>Slot ID · Banner Inferior</label>
+                <input type="text" name="adsense_slot_bottom" value="{{ setting.adsense_slot_bottom }}" placeholder="Opcional">
+              </div>
+            </div>
+
+            <div class="field" style="margin-bottom:0;">
+              <label>Líneas adicionales para /ads.txt</label>
+              <textarea name="ads_txt_extra" rows="2">{{ setting.ads_txt_extra or '' }}</textarea>
+            </div>
+          </div>
+
+          <button type="submit" class="btn" style="width:100%;">
+            <i class="fa-solid fa-floppy-disk"></i> Guardar Configuración de Publicidad
+          </button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2><i class="fa-solid fa-list-check"></i> Checklist de Aprobación Google AdSense</h2>
+        <div style="display:flex; flex-direction:column; gap:10px; font-size:13px;">
+          <div><strong>ID de Editor:</strong> {{ setting.adsense_client_id or env_adsense_client or 'Pendiente' }}</div>
+          <div><strong>Script &lt;head&gt;:</strong> {{ 'Activo' if setting.adsense_auto_ads else 'Desactivado' }}</div>
+          <div><strong>Archivo <a href="/ads.txt" target="_blank" style="color:#FFD400;">/ads.txt</a>:</strong> Activo</div>
+          <div><strong>Protección VIP:</strong> Los usuarios PRO nunca ven anuncios.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ TAB 4: ESTILOS ══════════════ -->
+  <div id="tab-styles" class="tab-panel">
+    <div class="grid-2">
+      <div class="card">
+        <h2><i class="fa-solid fa-wand-magic-sparkles"></i> Crear / Editar Estilo</h2>
+        <form method="POST" action="{{ url_for('admin.save_style') }}" id="style-form">
+          <input type="hidden" name="style_id" id="st-id">
+          <div class="row-2">
+            <div class="field">
+              <label>Identificador (Slug)</label>
+              <input type="text" name="slug" id="st-slug" placeholder="ej_neon_fuego" required>
+            </div>
+            <div class="field">
+              <label>Categoría</label>
+              <select name="cat" id="st-cat">
+                <option value="sliding">Caja Deslizante</option>
+                <option value="boxes">Caja por Palabra</option>
+                <option value="glow_text">Neón & Texto</option>
+                <option value="dynamic">Impacto / Single</option>
+                <option value="viral">Virales & Gaming</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label>Nombre Visible</label>
+            <input type="text" name="label" id="st-label" required>
+          </div>
+          <div class="field">
+            <label>Descripción Corta</label>
+            <input type="text" name="desc" id="st-desc" required>
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label>Layout</label>
+              <select name="layout" id="st-layout">
+                <option value="slide_box">Caja Deslizante</option>
+                <option value="slide_underline">Subrayado Deslizante</option>
+                <option value="line">Línea Normal</option>
+                <option value="progressive">Progresivo (Karaoke)</option>
+                <option value="single">Palabra Única Gigante</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Tamaño Fuente (px)</label>
+              <input type="number" name="font_size" id="st-fs" value="56" min="36" max="110">
+            </div>
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label>Fondo Activo / Caja</label>
+              <select name="bg_type" id="st-bgtype">
+                <option value="none">Ninguno (Usar SlideBox)</option>
+                <option value="box">Caja Sólida por Palabra</option>
+                <option value="outline">Contorno Grueso</option>
+                <option value="glow">Resplandor Neón</option>
+                <option value="shadow">Sombra Cine</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Animación Palabra</label>
+              <select name="anim" id="st-anim">
+                <option value="none">Sin escala</option>
+                <option value="pop">Pop (Escala)</option>
+                <option value="bounce">Bounce (Rebote)</option>
+                <option value="fade">Fade (Suave)</option>
+              </select>
+            </div>
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label>Color Caja / Acento</label>
+              <input type="text" name="box_color" id="st-boxcolor" value="#FFD400">
+            </div>
+            <div class="field">
+              <label>Color Texto Activo</label>
+              <input type="text" name="active_color" id="st-actcolor" value="#000000">
+            </div>
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label>Color Texto Base</label>
+              <input type="text" name="base_color" id="st-basecolor" value="#FFFFFF">
+            </div>
+            <div class="field">
+              <label>Color Borde/Caja Palabra</label>
+              <input type="text" name="active_border" id="st-actborder" value="#FFD400">
+            </div>
+          </div>
+          <label class="check-line">
+            <input type="checkbox" name="is_premium" value="1" id="st-premium">
+            <span>Estilo PRO (+{{ setting.pro_style_extra_ads }} anuncio extra en plan gratis)</span>
+          </label>
+          <label class="check-line">
+            <input type="checkbox" name="is_active" value="1" id="st-active" checked>
+            <span>Visible en el Estudio Público</span>
+          </label>
+          <div style="display:flex; gap:8px; margin-top:14px;">
+            <button type="submit" class="btn" style="flex:1;"><i class="fa-solid fa-floppy-disk"></i> Guardar Estilo</button>
+            <button type="button" class="btn btn-dark" onclick="resetStyleForm()"><i class="fa-solid fa-rotate-left"></i> Nuevo</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card" style="overflow-x:auto;">
+        <h2><i class="fa-solid fa-list"></i> Catálogo Actual ({{ styles|length }} estilos)</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Nombre</th>
+              <th>Categoría</th>
+              <th>Layout</th>
+              <th>Tipo</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in styles %}
+            <tr>
+              <td><strong>{{ s.label }}</strong><br><small style="color:#71717a;">{{ s.slug }}</small></td>
+              <td>{{ s.cat }}</td>
+              <td>{{ s.config.get('layout') }}</td>
+              <td>
+                {% if s.is_premium %}
+                  <span class="badge badge-pro"><i class="fa-solid fa-crown"></i> PRO (+{{ setting.pro_style_extra_ads }} Ad)</span>
+                {% else %}
+                  <span class="badge badge-free"><i class="fa-solid fa-check"></i> Estándar</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if s.is_active %}<span class="badge badge-free">Activo</span>{% else %}<span class="badge badge-off">Oculto</span>{% endif %}
+              </td>
+              <td style="white-space:nowrap;">
+                <button type="button" class="btn btn-dark btn-sm"
+                  onclick='editStyle({{ {"id": s.id, "slug": s.slug, "label": s.label, "cat": s.cat, "desc": s.desc, "is_premium": s.is_premium, "is_active": s.is_active, "config": s.config} | tojson }})'>
+                  <i class="fa-solid fa-pen"></i>
+                </button>
+                <form method="POST" action="{{ url_for('admin.toggle_style', style_id=s.id) }}" style="display:inline;">
+                  <button type="submit" class="btn btn-dark btn-sm"><i class="fa-solid {{ 'fa-eye-slash' if s.is_active else 'fa-eye' }}"></i></button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ TAB 5: CÓDIGOS PROMO ══════════════ -->
+  <div id="tab-promos" class="tab-panel">
+    <div class="grid-2">
+      <div class="card">
+        <h2><i class="fa-solid fa-tag"></i> Nuevo Código Promocional</h2>
+        <form method="POST" action="{{ url_for('admin.create_promo') }}">
+          <div class="field">
+            <label>Código (Ej. VIP30DIAS)</label>
+            <input type="text" name="code" placeholder="PROMO2026" style="text-transform:uppercase;" required>
+          </div>
+          <div class="field">
+            <label>Tipo de Recompensa</label>
+            <select name="reward_type">
+              <option value="ad_credits">Créditos de Anuncio (+)</option>
+              <option value="pro_days">Días de Plan PRO Ilimitado (VIP)</option>
+            </select>
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label>Cantidad</label>
+              <input type="number" name="reward_value" value="10" min="1" required>
+            </div>
+            <div class="field">
+              <label>Límite de Usos</label>
+              <input type="number" name="max_uses" value="100" min="1" required>
+            </div>
+          </div>
+          <button type="submit" class="btn" style="width:100%; margin-top:8px;"><i class="fa-solid fa-plus"></i> Crear Código</button>
+        </form>
+      </div>
+
+      <div class="card" style="overflow-x:auto;">
+        <h2><i class="fa-solid fa-tickets"></i> Códigos Activos</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Recompensa</th>
+              <th>Usos</th>
+              <th>Estado</th>
+              <th>Acción</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for c in promos %}
+            <tr>
+              <td><strong style="color:#FFD400; font-family:monospace;">{{ c.code }}</strong></td>
+              <td>
+                {% if c.reward_type == 'pro_days' %}
+                  <span class="badge badge-ads"><i class="fa-solid fa-crown"></i> +{{ c.reward_value|int }} días PRO</span>
+                {% else %}
+                  +{{ c.reward_value|int }} créditos
+                {% endif %}
+              </td>
+              <td>{{ c.used_count }} / {{ c.max_uses }}</td>
+              <td><span class="badge {{ 'badge-free' if c.is_active else 'badge-off' }}">{{ 'Activo' if c.is_active else 'Inactivo' }}</span></td>
+              <td>
+                <form method="POST" action="{{ url_for('admin.toggle_promo', promo_id=c.id) }}">
+                  <button type="submit" class="btn btn-dark btn-sm"><i class="fa-solid fa-power-off"></i></button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ TAB 6: USUARIOS ══════════════ -->
+  <div id="tab-users" class="tab-panel">
+    <div class="grid-2">
+      <div class="card">
+        <h2><i class="fa-solid fa-user-plus"></i> Crear Usuario / Admin Manual</h2>
+        <form method="POST" action="{{ url_for('admin.create_user') }}">
+          <div class="field">
+            <label>Nombre</label>
+            <input type="text" name="name" required>
+          </div>
+          <div class="field">
+            <label>Correo Electrónico</label>
+            <input type="email" name="email" required>
+          </div>
+          <div class="field">
+            <label>Contraseña (mín. 6 caracteres)</label>
+            <input type="password" name="password" minlength="6" required>
+          </div>
+          <label class="check-line"><input type="checkbox" name="is_pro" value="1"><span>Activar Plan PRO (30 días)</span></label>
+          <label class="check-line"><input type="checkbox" name="is_admin" value="1"><span>Permisos de Administrador</span></label>
+          <button type="submit" class="btn" style="width:100%; margin-top:10px;"><i class="fa-solid fa-user-check"></i> Crear y Activar Cuenta</button>
+        </form>
+      </div>
+
+      <div class="card" style="overflow-x:auto;">
+        <h2><i class="fa-solid fa-users"></i> Usuarios Registrados ({{ users|length }})</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Usuario / Correo</th>
+              <th>Activación</th>
+              <th>Nivel</th>
+              <th>Créditos / Hoy</th>
+              <th>Gestionar</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for u in users %}
+            <tr>
+              <td>
+                <strong>{{ u.name or 'Sin nombre' }}</strong>
+                {% if u.is_admin %}<span class="badge badge-ads">ADMIN</span>{% endif %}
+                {% if u.google_id %}<span class="badge" style="background:rgba(234,67,53,0.18);color:#fca5a5;"><i class="fa-brands fa-google"></i></span>{% endif %}
+                <br><small style="color:#71717a;">{{ u.email }}</small>
+              </td>
+              <td>
+                {% if u.email_verified %}
+                  <span class="badge badge-free"><i class="fa-solid fa-circle-check"></i> Activo</span>
+                {% else %}
+                  <span class="badge badge-off">Pendiente</span>
+                  <form method="POST" action="{{ url_for('admin.update_user', user_id=u.id) }}" style="display:inline;">
+                    <input type="hidden" name="action" value="verify_email">
+                    <button type="submit" class="btn btn-sm">Activar</button>
+                  </form>
+                {% endif %}
+              </td>
+              <td>
+                {% if u.has_active_pro %}
+                  <span class="badge badge-ads"><i class="fa-solid fa-crown"></i> PRO</span>
+                {% else %}
+                  <span class="badge badge-free">Gratis</span>
+                {% endif %}
+              </td>
+              <td><strong style="color:#FFD400;">{{ u.ad_credits }}</strong> créd.<br><small style="color:#71717a;">Hoy: {{ u.videos_today }}</small></td>
+              <td>
+                <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                  <form method="POST" action="{{ url_for('admin.update_user', user_id=u.id) }}" style="display:inline-flex; gap:4px;">
+                    <input type="hidden" name="action" value="grant_pro">
+                    <input type="hidden" name="pro_days" value="30">
+                    <button type="submit" class="btn btn-sm"><i class="fa-solid fa-crown"></i> +30d PRO</button>
+                  </form>
+                  {% if u.is_pro and not u.is_admin %}
+                  <form method="POST" action="{{ url_for('admin.update_user', user_id=u.id) }}" style="display:inline-flex;">
+                    <input type="hidden" name="action" value="revoke_pro">
+                    <button type="submit" class="btn btn-dark btn-sm"><i class="fa-solid fa-ban"></i></button>
+                  </form>
+                  {% endif %}
+                  <form method="POST" action="{{ url_for('admin.update_user', user_id=u.id) }}" style="display:inline-flex; gap:4px;">
+                    <input type="hidden" name="action" value="credits">
+                    <input type="number" name="add_credits" value="5" style="width:55px; padding:4px 6px; font-size:12px;">
+                    <button type="submit" class="btn btn-dark btn-sm">+Créd</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function switchTab(name, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    if (btn) btn.classList.add('active');
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    const hash = window.location.hash.replace('#', '');
+    if (hash) {
+      const btn = document.querySelector(`.tab-btn[data-tab="${hash}"]`);
+      if (btn) switchTab(hash, btn);
+    }
+  });
+
+  function selectThemeCard(labelEl) {
+    document.querySelectorAll('.theme-option').forEach(el => el.classList.remove('selected'));
+    labelEl.classList.add('selected');
+  }
+
+  function previewLocalImg(input, ...targetIds) {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    targetIds.forEach(id => {
+      const img = document.getElementById(id);
+      if (img) {
+        img.src = url;
+        img.style.display = 'block';
+      }
+    });
+    if (targetIds.includes('sim-og-card-img')) {
+      const ph = document.getElementById('sim-og-placeholder');
+      if (ph) ph.style.display = 'none';
+    }
+    if (targetIds.includes('sim-google-fav-img')) {
+      const fb = document.getElementById('sim-google-fav-fallback');
+      if (fb) fb.style.display = 'none';
+    }
+  }
+
+  function updateSeoPreviews() {
+    const siteName = document.getElementById('inp-site-name')?.value || 'Karaoke Box Pro';
+    const title = document.getElementById('inp-seo-title')?.value || siteName;
+    const desc = document.getElementById('inp-seo-desc')?.value || '';
+    const canonical = document.getElementById('inp-seo-canonical')?.value || '{{ request.url_root.rstrip("/") }}';
+
+    const titleCount = document.getElementById('seo-title-count');
+    const descCount = document.getElementById('seo-desc-count');
+    if (titleCount) titleCount.textContent = `${title.length}/65`;
+    if (descCount) descCount.textContent = `${desc.length}/160`;
+
+    const ogTitle = document.getElementById('sim-og-title');
+    const ogDesc = document.getElementById('sim-og-desc');
+    const gSite = document.getElementById('sim-google-site');
+    const gUrl = document.getElementById('sim-google-url');
+    const gTitle = document.getElementById('sim-google-title');
+    const gDesc = document.getElementById('sim-google-desc');
+
+    if (ogTitle) ogTitle.textContent = title;
+    if (ogDesc) ogDesc.textContent = desc;
+    if (gSite) gSite.textContent = siteName;
+    if (gUrl) gUrl.textContent = canonical;
+    if (gTitle) gTitle.textContent = title;
+    if (gDesc) gDesc.textContent = desc;
+  }
+
+  function addMediaRow(containerId, titleName, urlName) {
+    const list = document.getElementById(containerId);
+    const row = document.createElement('div');
+    row.className = 'media-row';
+    row.style.cssText = 'display:flex; gap:6px; align-items:center;';
+    row.innerHTML = `
+      <input type="text" name="${titleName}" value="" placeholder="Título del video" style="width:38%;">
+      <input type="text" name="${urlName}" value="" placeholder="https://youtube.com/... o https://.../video.mp4" style="width:62%;">
+      <button type="button" class="btn btn-dark btn-sm" onclick="this.closest('.media-row').remove()">
+        <i class="fa-solid fa-trash" style="color:#f87171;"></i>
+      </button>
+    `;
+    list.appendChild(row);
+  }
+
+  function addStepRow() {
+    const list = document.getElementById('steps-editor-list');
+    const row = document.createElement('div');
+    row.className = 'sub-box step-editor-row';
+    row.style.marginBottom = '0';
+    row.innerHTML = `
+      <div style="display:flex; gap:6px; margin-bottom:6px;">
+        <input type="text" name="step_icons[]" value="fa-solid fa-star" placeholder="Clase FontAwesome" style="width:45%;">
+        <input type="text" name="step_titles[]" value="" placeholder="Título del paso" style="width:55%;">
+        <button type="button" class="btn btn-dark btn-sm" onclick="this.closest('.step-editor-row').remove()">
+          <i class="fa-solid fa-trash" style="color:#f87171;"></i>
+        </button>
+      </div>
+      <textarea name="step_descs[]" rows="2" placeholder="Descripción clara del paso..."></textarea>
+    `;
+    list.appendChild(row);
+  }
+
+  function toggleAdFields() {
+    const val = document.getElementById('ad-provider-sel').value;
+    document.getElementById('box-youtube-cfg').style.display = val === 'youtube' ? 'block' : 'none';
+  }
+  toggleAdFields();
+
+  function addYoutubeInput() {
+    const list = document.getElementById('yt-pool-list');
+    const row = document.createElement('div');
+    row.className = 'yt-pool-row';
+    row.style.cssText = 'display:flex; gap:6px; align-items:center;';
+    row.innerHTML = `
+      <input type="text" name="ad_youtube_urls[]" value="" placeholder="https://www.youtube.com/watch?v=...">
+      <button type="button" class="btn btn-dark btn-sm" onclick="removeYoutubeInput(this)">
+        <i class="fa-solid fa-trash" style="color:#f87171;"></i>
+      </button>
+    `;
+    list.appendChild(row);
+  }
+
+  function removeYoutubeInput(btn) {
+    const list = document.getElementById('yt-pool-list');
+    if (list.children.length > 1) {
+      btn.closest('.yt-pool-row').remove();
+    } else {
+      btn.closest('.yt-pool-row').querySelector('input').value = '';
+    }
+  }
+
+  function editStyle(s) {
+    document.getElementById('st-id').value = s.id;
+    document.getElementById('st-slug').value = s.slug;
+    document.getElementById('st-slug').readOnly = true;
+    document.getElementById('st-label').value = s.label;
+    document.getElementById('st-cat').value = s.cat;
+    document.getElementById('st-desc').value = s.desc;
+    document.getElementById('st-layout').value = s.config.layout || 'slide_box';
+    document.getElementById('st-fs').value = s.config.font_size || 56;
+    document.getElementById('st-bgtype').value = s.config.active?.bg_type || 'none';
+    document.getElementById('st-anim').value = s.config.active?.anim || 'none';
+    document.getElementById('st-boxcolor').value = s.config.box_color || '#FFD400';
+    document.getElementById('st-actcolor').value = s.config.active?.color || '#000000';
+    document.getElementById('st-basecolor').value = s.config.base?.color || '#FFFFFF';
+    document.getElementById('st-actborder').value = s.config.active?.border || '#000000';
+    document.getElementById('st-premium').checked = !!s.is_premium;
+    document.getElementById('st-active').checked = !!s.is_active;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function resetStyleForm() {
+    document.getElementById('style-form').reset();
+    document.getElementById('st-id').value = '';
+    document.getElementById('st-slug').readOnly = false;
+  }
+</script>
+</body>
+</html>

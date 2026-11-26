@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+{% block title %}Mi Perfil · {{ site_name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+  .profile-wrap { max-width: 840px; margin: 0 auto; }
+  .profile-header {
+    background: linear-gradient(145deg, #181823 0%, #12121a 100%);
+    border: 1px solid #282836; border-radius: 18px; padding: 24px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;
+    margin-bottom: 22px;
+  }
+  .profile-user { display: flex; align-items: center; gap: 16px; }
+  .avatar-circle {
+    width: 56px; height: 56px; border-radius: 50%; background: rgba(255, 212, 0, 0.15);
+    border: 2px solid #FFD400; color: #FFD400; font-size: 24px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .profile-user h1 { margin: 0 0 4px; font-size: 20px; color: #fff; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .profile-user p { margin: 0; font-size: 13px; color: #9ca3af; }
+
+  .badge-vip {
+    background: #FFD400; color: #000; font-size: 11px; font-weight: 800;
+    padding: 3px 9px; border-radius: 6px; display: inline-flex; align-items: center; gap: 4px;
+  }
+  .badge-std {
+    background: #232332; color: #a1a1aa; border: 1px solid #323244; font-size: 11px; font-weight: 700;
+    padding: 3px 9px; border-radius: 6px;
+  }
+
+  .stats-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px; margin-bottom: 22px;
+  }
+  .stat-card {
+    background: #16161f; border: 1px solid #272735; border-radius: 14px; padding: 20px;
+  }
+  .stat-card .lbl { font-size: 12px; color: #9ca3af; font-weight: 600; display: flex; align-items: center; gap: 7px; margin-bottom: 8px; }
+  .stat-card .lbl i { color: #FFD400; }
+  .stat-card .num { font-size: 28px; font-weight: 800; color: #fff; }
+  .stat-card .sub { font-size: 12px; color: #71717a; margin-top: 6px; }
+
+  .promo-card {
+    background: #16161f; border: 1px solid #272735; border-radius: 14px; padding: 20px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;
+  }
+  .promo-box { display: flex; gap: 8px; }
+  .promo-box input {
+    background: #0f0f16; border: 1px solid #2c2c3c; color: #fff; padding: 9px 12px;
+    border-radius: 9px; font-size: 13px; text-transform: uppercase;
+  }
+  .btn-yellow {
+    background: #FFD400; color: #000; border: 0; padding: 9px 16px; border-radius: 9px;
+    font-size: 13px; font-weight: 700; cursor: pointer; text-decoration: none;
+    display: inline-flex; align-items: center; gap: 7px;
+  }
+  .btn-out {
+    background: #232331; color: #fca5a5; border: 1px solid #3f282e; padding: 9px 16px;
+    border-radius: 9px; font-size: 13px; font-weight: 700; text-decoration: none;
+    display: inline-flex; align-items: center; gap: 7px;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="profile-wrap">
+  <div class="profile-header">
+    <div class="profile-user">
+      <div class="avatar-circle"><i class="fa-solid fa-user"></i></div>
+      <div>
+        <h1>
+          <span>{{ current_user.name or 'Usuario' }}</span>
+          {% if current_user.has_active_pro %}
+            <span class="badge-vip"><i class="fa-solid fa-crown"></i> PRO ILIMITADO</span>
+          {% else %}
+            <span class="badge-std">Plan Gratuito</span>
+          {% endif %}
+        </h1>
+        <p>
+          {{ current_user.email }} · Miembro desde {{ current_user.created_at.strftime('%d/%m/%Y') }}
+          {% if current_user.has_active_pro and current_user.pro_expires_at and not current_user.is_admin %}
+            · Vence el {{ current_user.pro_expires_at.strftime('%d/%m/%Y') }}
+          {% endif %}
+        </p>
+      </div>
+    </div>
+
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      {% if current_user.is_admin %}
+        <a href="{{ url_for('admin.dashboard') }}" class="btn-yellow">
+          <i class="fa-solid fa-sliders"></i> Panel de Control
+        </a>
+      {% elif not current_user.has_active_pro %}
+        <a href="{{ url_for('public.pricing') }}" class="btn-yellow">
+          <i class="fa-solid fa-crown"></i> Actualizar a PRO
+        </a>
+      {% endif %}
+      <a href="{{ url_for('public.index') }}" class="btn-yellow">
+        <i class="fa-solid fa-wand-magic-sparkles"></i> Ir al Estudio
+      </a>
+      <a href="{{ url_for('auth.logout') }}" class="btn-out">
+        <i class="fa-solid fa-right-from-bracket"></i> Cerrar Sesión
+      </a>
+    </div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="lbl"><i class="fa-solid fa-film"></i> Total Videos Generados</div>
+      <div class="num">{{ current_user.total_videos_generated or 0 }}</div>
+      <div class="sub">Historial acumulado en tu cuenta</div>
+    </div>
+
+    <div class="stat-card">
+      <div class="lbl"><i class="fa-solid fa-calendar-day"></i> Generaciones de Hoy</div>
+      <div class="num">{{ current_user.videos_today or 0 }} / {{ '∞' if current_user.has_active_pro else setting.daily_user_limit }}</div>
+      <div class="sub">
+        {% if current_user.has_active_pro %}
+          Sin límite diario · Cola Prioritaria VIP
+        {% else %}
+          El límite diario se reinicia cada 24h
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="lbl"><i class="fa-solid fa-bolt"></i> Créditos de Anuncio</div>
+      <div class="num" id="prof-credits">{{ '∞' if current_user.has_active_pro else (current_user.ad_credits or 0) }}</div>
+      <div class="sub">
+        {% if current_user.has_active_pro %}
+          0 anuncios requeridos en Plan PRO
+        {% else %}
+          Equivale a {{ (current_user.ad_credits or 0) * setting.seconds_per_ad }}s sin esperar anuncios
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="promo-card">
+    <div>
+      <strong style="color:#fff; font-size:14.5px; display:block; margin-bottom:4px;">
+        <i class="fa-solid fa-ticket" style="color:#FFD400;"></i> Canjear Código Promocional
+      </strong>
+      <span style="font-size:12.5px; color:#9ca3af;">Activa días de Plan PRO Ilimitado o suma créditos extra de anuncio.</span>
+    </div>
+    <form class="promo-box" id="prof-promo-form">
+      <input type="text" id="prof-promo-code" placeholder="Ej. BIENVENIDO" required>
+      <button type="submit" class="btn-yellow">Canjear</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.getElementById('prof-promo-form').onsubmit = async (e) => {
+    e.preventDefault();
+    const code = document.getElementById('prof-promo-code').value.trim();
+    if (!code) return;
+    const fd = new FormData();
+    fd.append('code', code);
+    const res = await fetch('/auth/promo/redeem', { method: 'POST', body: fd });
+    const data = await res.json();
+    alert(data.msg);
+    if (data.ok) {
+      if (data.is_pro) {
+        location.reload();
+        return;
+      }
+      if (data.credits !== undefined) {
+        document.getElementById('prof-credits').textContent = data.credits;
+        document.getElementById('prof-promo-code').value = '';
+      }
+    }
+  };
+</script>
+{% endblock %}

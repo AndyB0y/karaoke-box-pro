@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Planes y Beneficios · {{ site_name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+  .pricing-head { text-align: center; max-width: 640px; margin: 12px auto 32px; }
+  .pricing-head h1 { font-size: 28px; color: #fff; margin: 0 0 10px; }
+  .pricing-head p { color: #9ca3af; font-size: 14.5px; line-height: 1.6; margin: 0; }
+
+  .plans-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 22px; max-width: 960px; margin: 0 auto;
+  }
+  .plan-card {
+    background: #16161f; border: 1px solid #282836; border-radius: 18px;
+    padding: 28px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .plan-card.featured { border: 2px solid #FFD400; box-shadow: 0 10px 35px rgba(255, 212, 0, 0.14); }
+  .plan-badge {
+    align-self: flex-start; background: rgba(255, 212, 0, 0.15); color: #FFD400;
+    font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px; margin-bottom: 12px;
+  }
+  .plan-name { font-size: 20px; font-weight: 800; color: #fff; margin: 0 0 8px; }
+  .plan-price { font-size: 32px; font-weight: 800; color: #FFD400; margin: 8px 0 18px; }
+  .plan-price span { font-size: 13px; color: #8c8c9e; font-weight: 500; }
+
+  .feat-list { list-style: none; padding: 0; margin: 0 0 24px; display: flex; flex-direction: column; gap: 11px; font-size: 14px; }
+  .feat-list li { display: flex; align-items: center; gap: 10px; color: #d4d4d8; }
+  .feat-list i.ok { color: #10b981; }
+  .feat-list i.no { color: #ef4444; }
+
+  .plan-cta {
+    display: block; text-align: center; background: #FFD400; color: #000;
+    padding: 12px 18px; border-radius: 10px; font-weight: 700; text-decoration: none; font-size: 14px;
+  }
+  .plan-cta.secondary { background: #242433; color: #fff; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="pricing-head">
+  <h1>Elige cómo quieres crear tus subtítulos</h1>
+  <p>Empieza gratis viendo un breve anuncio patrocinado por video o desbloquea todos los diseños PRO sin marca de agua.</p>
+</div>
+
+<div class="plans-grid">
+  {% for p in plans %}
+  <div class="plan-card {{ 'featured' if p.billing_mode == 'paid' else '' }}">
+    <div>
+      <span class="plan-badge">
+        {% if p.billing_mode == 'ads' %}MODO CON ANUNCIOS{% elif p.billing_mode == 'paid' %}RECOMENDADO PRO{% else %}GRATUITO{% endif %}
+      </span>
+      <h2 class="plan-name">{{ p.name }}</h2>
+      <div class="plan-price">
+        {% if p.billing_mode == 'paid' %}
+          ${{ "%.2f"|format(p.price_usd) }} <span>/ mes</span>
+        {% elif p.billing_mode == 'ads' %}
+          $0 <span>· {{ p.ads_required_per_video }} anuncio / video</span>
+        {% else %}
+          $0 <span>· Sin costo</span>
+        {% endif %}
+      </div>
+
+      <ul class="feat-list">
+        <li><i class="fa-solid fa-check ok"></i> Hasta <strong>{{ p.features.get('daily_limit', 5) }} videos</strong> por día</li>
+        <li><i class="fa-solid fa-check ok"></i> Duración máxima de <strong>{{ p.features.get('max_duration_sec', 60) }} seg</strong></li>
+        <li>
+          <i class="fa-solid {{ 'fa-xmark no' if p.features.get('watermark') else 'fa-check ok' }}"></i>
+          {{ 'Incluye marca de agua' if p.features.get('watermark') else 'Exportación limpia sin marca de agua' }}
+        </li>
+        <li>
+          <i class="fa-solid {{ 'fa-check ok' if p.features.get('custom_colors') else 'fa-xmark no' }}"></i>
+          Selector de colores y posición Y
+        </li>
+        <li>
+          <i class="fa-solid {{ 'fa-check ok' if p.features.get('premium_styles') else 'fa-xmark no' }}"></i>
+          {{ 'Acceso ilimitado a los 104 estilos (incluye PRO)' if p.features.get('premium_styles') else 'Estilos básicos incluidos (PRO vía anuncio)' }}
+        </li>
+      </ul>
+    </div>
+
+    {% if current_user.is_authenticated and current_user.plan_id == p.id %}
+      <a href="{{ url_for('public.index') }}" class="plan-cta secondary">Tu Plan Actual · Ir al Estudio</a>
+    {% else %}
+      <a href="{{ url_for('auth.google_login') if not current_user.is_authenticated else url_for('public.contact') }}" class="plan-cta {{ 'secondary' if p.billing_mode != 'paid' else '' }}">
+        {{ 'Comenzar con Google' if not current_user.is_authenticated else 'Solicitar Activación' }}
+      </a>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
